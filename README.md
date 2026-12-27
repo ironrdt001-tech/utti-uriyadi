@@ -20,7 +20,7 @@
 
 <br />
 
-### **[Play Live on Vercel](https://YOUR-VERCEL-URL.vercel.app)**
+### **[Play Live on Vercel](https://utti-uriyadi.vercel.app)**
 
 *(Best experienced with headphones for 3D stereo rope creaks & spatial crowd voices — 100% playable on mute via the Top-Rope Visual Radar.)*
 
