@@ -8,15 +8,16 @@ interface TitleScreenProps {
 }
 
 /**
- * Frosted-glass title overlay displayed over the animated courtyard banner
- * (`/assets/courtyard-title.gif`, falling back gracefully to `/assets/courtyard-bg.jpg`).
+ * Uncluttered cinematic hero splash letting the animated courtyard banner breathe
+ * (`/assets/courtyard-title.gif`, falling back gracefully to `/assets/courtyard-bg.jpg`),
+ * framed by a subtle Kasavu gold-and-mango-leaf toran hairline along the top edge.
  */
 export function TitleScreen({ bestScore, onStart, onShowHelp }: TitleScreenProps) {
-  const [bgSrc, setBgSrc] = useState<'gif' | 'png' | 'none'>('gif');
+  const [bgSrc, setBgSrc] = useState<'gif' | 'jpg' | 'none'>('gif');
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center overflow-hidden p-3 sm:p-6"
+      className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center overflow-hidden p-4 sm:p-6"
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
@@ -26,76 +27,132 @@ export function TitleScreen({ bestScore, onStart, onShowHelp }: TitleScreenProps
           <img
             src={bgSrc === 'gif' ? '/assets/courtyard-title.gif' : '/assets/courtyard-bg.jpg'}
             alt="Sunlit South Indian festival courtyard"
-            onError={() => setBgSrc((prev) => (prev === 'gif' ? 'png' : 'none'))}
+            onError={() => setBgSrc((prev) => (prev === 'gif' ? 'jpg' : 'none'))}
             className="h-full w-full origin-center scale-[1.06] object-cover"
           />
         </div>
       )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/32 to-stone-950/50" />
 
-      <div className="glass-panel relative z-10 max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl p-5 text-center sm:p-8">
-        <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200 sm:mb-3 sm:px-4 sm:text-xs">
-          Krishnashtami · Pongal · Onam
+      {/* Light atmospheric vignette + subtle radial focus behind center typography */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1a0c04]/45 via-[#1a0c04]/15 to-[#160903]/62" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 46% at 50% 50%, rgba(22, 10, 4, 0.50) 0%, rgba(22, 10, 4, 0.14) 62%, transparent 100%)',
+        }}
+      />
+
+      {/* Razor-thin repeating SVG Kasavu gold-and-mango-leaf toran hairline */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-6 w-full drop-shadow-[0_2px_4px_rgba(14,6,1,0.55)] sm:h-7"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <pattern
+            id="kasavu-toran"
+            width="48"
+            height="24"
+            patternUnits="userSpaceOnUse"
+          >
+            {/* Kasavu gold cord with gentle festoon sag */}
+            <path
+              d="M0 3 Q12 6 24 3 Q36 6 48 3"
+              fill="none"
+              stroke="#f4c458"
+              strokeWidth="1.4"
+              strokeOpacity="0.92"
+            />
+            <line
+              x1="0"
+              y1="1.2"
+              x2="48"
+              y2="1.2"
+              stroke="#fff3cf"
+              strokeWidth="0.6"
+              strokeOpacity="0.5"
+            />
+
+            {/* Left slender mango leaf */}
+            <path
+              d="M12 4.5 C9.5 9.5 9.8 14.5 12 18.5 C14.2 14.5 14.5 9.5 12 4.5 Z"
+              fill="#2d6a3e"
+              stroke="#1a4225"
+              strokeWidth="0.6"
+            />
+            <path
+              d="M12 5.2 L12 17"
+              stroke="#f4c458"
+              strokeWidth="0.55"
+              strokeOpacity="0.65"
+            />
+
+            {/* Center marigold bead */}
+            <circle cx="24" cy="4.2" r="2.2" fill="#e86f1c" />
+            <circle cx="24" cy="4.2" r="0.9" fill="#f4c458" />
+
+            {/* Right slender mango leaf */}
+            <path
+              d="M36 4.5 C33.5 9.5 33.8 14.5 36 18.5 C38.2 14.5 38.5 9.5 36 4.5 Z"
+              fill="#3f854d"
+              stroke="#1f4d29"
+              strokeWidth="0.6"
+            />
+            <path
+              d="M36 5.2 L36 17"
+              stroke="#f4c458"
+              strokeWidth="0.55"
+              strokeOpacity="0.65"
+            />
+
+            {/* Alternating tiny brass accent beads at seam */}
+            <circle cx="0" cy="3.6" r="1.4" fill="#f4c458" />
+            <circle cx="48" cy="3.6" r="1.4" fill="#f4c458" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="100%" height="24" fill="url(#kasavu-toran)" />
+      </svg>
+
+      {/* Center cinematic stack — no dark card rectangle */}
+      <div className="relative z-10 flex w-full max-w-2xl flex-col items-center px-4 text-center">
+        <div className="subtitle-text-shadow text-xs font-semibold tracking-[0.22em] text-[#f4c458] sm:text-sm">
+          ఉట్టి{'  •  '}உறியடி{'  •  '}ഉറിയടി
         </div>
 
-        <h1 className="font-display text-3xl font-black tracking-tight text-amber-50 sm:text-5xl md:text-6xl">
-          UTTI <span className="text-amber-400">//</span> URIYADI
+        <h1 className="font-display title-text-shadow mt-1.5 text-4xl font-black tracking-tight text-[#fff8eb] sm:mt-2 sm:text-6xl md:text-7xl">
+          UTTI <span className="text-[#f4c458]">//</span> URIYADI
         </h1>
 
-        <p className="mt-2.5 text-xs font-medium text-amber-100/90 sm:mt-3 sm:text-base">
-          The Blindfolded Festival Courtyard Challenge — listen to spatial rope
-          creaks, pulse Eagle Vision, and tune out lying neighborhood factions.
+        <p className="subtitle-text-shadow mt-2 text-xs font-medium text-[#ffefd4] sm:mt-2.5 sm:text-base">
+          Blindfolded Courtyard Pot-Breaking • Listen. Deduce. Strike.
         </p>
 
-        <div className="mt-4 grid grid-cols-1 gap-2 text-left text-xs text-amber-100/85 sm:mt-6 sm:grid-cols-2">
-          <div className="rounded-xl border border-amber-300/20 bg-black/30 p-2.5 sm:p-3">
-            <div className="font-bold text-amber-300">Stance</div>
-            <div className="mt-0.5">Mouse X / A-D / Drag Aim Rail</div>
-          </div>
-          <div className="rounded-xl border border-amber-300/20 bg-black/30 p-2.5 sm:p-3">
-            <div className="font-bold text-amber-300">Swing (×3)</div>
-            <div className="mt-0.5">Click / Space / Swing Button</div>
-          </div>
-          <div className="rounded-xl border border-amber-300/20 bg-black/30 p-2.5 sm:p-3">
-            <div className="font-bold text-amber-300">Eagle Vision</div>
-            <div className="mt-0.5">Right-Click / Shift / E / Vision</div>
-          </div>
-          <div className="rounded-xl border border-amber-300/20 bg-black/30 p-2.5 sm:p-3">
-            <div className="font-bold text-amber-300">Crowd</div>
-            <div className="mt-0.5">Tap bubble to mute trolls</div>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={onStart}
+          className="arcade-cta mt-6 inline-flex cursor-pointer items-center gap-2.5 rounded-2xl px-8 py-3.5 text-sm font-extrabold uppercase tracking-[0.12em] transition sm:mt-7 sm:px-10 sm:py-4 sm:text-base"
+        >
+          <Play className="h-4 w-4 fill-[#fff8eb] sm:h-5 sm:w-5" />
+          PLAY GAME
+        </button>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-6 sm:gap-3">
-          <button
-            type="button"
-            onClick={onStart}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 px-7 py-3 text-sm font-extrabold tracking-wide text-stone-950 shadow-lg shadow-orange-950/40 transition hover:brightness-110 active:scale-[0.98] sm:px-8 sm:py-3.5 sm:text-base"
-          >
-            <Play className="h-5 w-5 fill-stone-950" />
-            PLAY NOW
-          </button>
-
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:mt-5">
           <button
             type="button"
             onClick={onShowHelp}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-amber-300/30 bg-white/10 px-5 py-3 text-sm font-semibold text-amber-50 transition hover:bg-white/15 active:scale-[0.98] sm:py-3.5"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f4c458]/40 bg-[#221208]/75 px-4 py-1.5 text-xs font-semibold text-[#fff3dc] backdrop-blur-sm transition hover:bg-[#311a0c]/85"
           >
-            <HelpCircle className="h-4 w-4 text-amber-300" />
+            <HelpCircle className="h-3.5 w-3.5 text-[#f4c458]" />
             How to Play
           </button>
-        </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] text-amber-200/85 sm:mt-5 sm:gap-3 sm:text-xs">
           {bestScore > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 font-semibold text-amber-200">
-              <Trophy className="h-3.5 w-3.5 text-amber-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f4c458]/40 bg-[#221208]/75 px-3.5 py-1.5 text-xs font-semibold text-[#f8d784] backdrop-blur-sm">
+              <Trophy className="h-3.5 w-3.5 text-[#f4c458]" />
               Best: {bestScore}
             </span>
           )}
-          <span className="rounded-full border border-amber-300/20 bg-black/25 px-3 py-1 font-medium text-amber-100/80">
-            Spatial Audio · Eagle Vision · Social Deduction
-          </span>
         </div>
       </div>
     </div>

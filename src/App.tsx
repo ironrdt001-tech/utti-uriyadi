@@ -18,6 +18,7 @@ import { StickRenderer } from './renderer/StickRenderer';
 import { CrowdBubbles } from './ui/CrowdBubbles';
 import { HowToPlayModal } from './ui/HowToPlayModal';
 import { MobileControls } from './ui/MobileControls';
+import { RoundBriefing } from './ui/RoundBriefing';
 import { RoundSummary } from './ui/RoundSummary';
 import { TitleScreen } from './ui/TitleScreen';
 import { TopBar } from './ui/TopBar';
@@ -65,10 +66,26 @@ export function App() {
 
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [briefingRound, setBriefingRound] = useState<1 | 2 | 3 | null>(null);
   const [viewport, setViewport] = useState<ViewportMode>(detectViewportMode);
 
   const showHelpRef = useRef(false);
   showHelpRef.current = showHelp;
+  const briefingRoundRef = useRef<1 | 2 | 3 | null>(null);
+  briefingRoundRef.current = briefingRound;
+
+  const handleConfirmBriefing = useCallback(() => {
+    const loop = gameLoopRef.current;
+    const current = briefingRoundRef.current;
+    if (!loop || current === null) return;
+    audioEngineRef.current?.unlock();
+    setBriefingRound(null);
+    if (current === 1) {
+      loop.startNewGame();
+    } else {
+      loop.nextRound();
+    }
+  }, []);
 
   // Keep viewport layout mode synced on resize and orientation changes.
   useEffect(() => {
@@ -205,11 +222,28 @@ export function App() {
       if (!loop) return;
 
       if (e.code === 'Escape') {
-        setShowHelp(false);
+        if (showHelpRef.current) {
+          setShowHelp(false);
+        } else if (
+          briefingRoundRef.current === 1 &&
+          loop.getState().phase === 'TITLE'
+        ) {
+          setBriefingRound(null);
+        }
         return;
       }
 
       if (showHelp) return;
+
+      if (briefingRoundRef.current !== null) {
+        if (e.code === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          if (!e.repeat) {
+            handleConfirmBriefing();
+          }
+        }
+        return;
+      }
 
       if (
         e.code === 'KeyA' ||
@@ -270,7 +304,7 @@ export function App() {
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('blur', handleWindowBlur);
     };
-  }, [showHelp]);
+  }, [showHelp, handleConfirmBriefing]);
 
   const mapClientXToWorld = useCallback((clientX: number): number => {
     const canvas = canvasRef.current;
@@ -282,7 +316,7 @@ export function App() {
 
   const handleCanvasPointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
-      if (showHelp) return;
+      if (showHelp || briefingRoundRef.current !== null) return;
       if (e.pointerType === 'touch') {
         const active = touchStateRef.current;
         if (!active || active.id !== e.pointerId) return;
@@ -301,7 +335,7 @@ export function App() {
 
   const handleCanvasPointerDown = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
-      if (showHelp) return;
+      if (showHelp || briefingRoundRef.current !== null) return;
       audioEngineRef.current?.unlock();
 
       // Touch never swings on pointerdown — only drags to aim or fires on crisp tap (<8px).
@@ -330,7 +364,7 @@ export function App() {
       if (e.pointerType !== 'touch') return;
       const active = touchStateRef.current;
       touchStateRef.current = null;
-      if (!active || active.id !== e.pointerId || showHelp) return;
+      if (!active || active.id !== e.pointerId || showHelp || briefingRoundRef.current !== null) return;
       // Fire a swing only on an explicit crisp tap (<8px movement), never on drag release.
       if (!active.moved) {
         gameLoopRef.current?.triggerSwing();
@@ -388,33 +422,53 @@ export function App() {
   // or inside the 16:9 stage on desktop & landscape).
   const modals = gameState ? (
     <>
-      {gameState.phase === 'TITLE' && (
+      {gameState.phase === 'TITLE' && briefingRound === null && (
         <TitleScreen
           bestScore={gameState.bestScore}
           onStart={() => {
             audioEngineRef.current?.unlock();
-            gameLoopRef.current?.startNewGame();
+            setBriefingRound(1);
           }}
           onShowHelp={() => setShowHelp(true)}
         />
       )}
 
-      <RoundSummary
-        state={gameState}
-        onNextRound={() => {
-          audioEngineRef.current?.unlock();
-          gameLoopRef.current?.nextRound();
-        }}
-        onRetryRound={() => {
-          audioEngineRef.current?.unlock();
-          gameLoopRef.current?.retryRound();
-        }}
-        onPlayAgain={() => {
-          audioEngineRef.current?.unlock();
-          gameLoopRef.current?.startNewGame();
-        }}
-        onReturnToTitle={() => gameLoopRef.current?.returnToTitle()}
-      />
+      {briefingRound !== null && (
+        <RoundBriefing
+          roundNumber={briefingRound}
+          showBackdropImage={isMobilePortrait}
+          onStartRound={handleConfirmBriefing}
+        />
+      )}
+
+      {briefingRound === null && (
+        <RoundSummary
+          state={gameState}
+          onNextRound={() => {
+            audioEngineRef.current?.unlock();
+            const nextNum = gameState.roundIndex + 2;
+            if (nextNum === 2 || nextNum === 3) {
+              setBriefingRound(nextNum);
+            } else {
+              gameLoopRef.current?.nextRound();
+            }
+          }}
+          onRetryRound={() => {
+            audioEngineRef.current?.unlock();
+            setBriefingRound(null);
+            gameLoopRef.current?.retryRound();
+          }}
+          onPlayAgain={() => {
+            audioEngineRef.current?.unlock();
+            setBriefingRound(null);
+            gameLoopRef.current?.startNewGame();
+          }}
+          onReturnToTitle={() => {
+            setBriefingRound(null);
+            gameLoopRef.current?.returnToTitle();
+          }}
+        />
+      )}
 
       <HowToPlayModal open={showHelp} onClose={() => setShowHelp(false)} />
     </>
@@ -428,7 +482,7 @@ export function App() {
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Portrait Mode: Docked readable HUD above the 16:9 courtyard */}
-      {isMobilePortrait && gameState && gameState.phase !== 'TITLE' && (
+      {isMobilePortrait && briefingRound === null && gameState && gameState.phase !== 'TITLE' && (
         <TopBar
           state={gameState}
           docked
@@ -458,7 +512,7 @@ export function App() {
         />
 
         {/* Desktop & Landscape Mode: Floating HUD inside top edge */}
-        {!isMobilePortrait && gameState && gameState.phase !== 'TITLE' && (
+        {!isMobilePortrait && briefingRound === null && gameState && gameState.phase !== 'TITLE' && (
           <TopBar
             state={gameState}
             compact={isMobileLandscape}

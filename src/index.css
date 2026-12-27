@@ -50,6 +50,49 @@
   border: 1px solid rgba(251, 191, 36, 0.24);
 }
 
+.teak-card {
+  background: rgba(34, 18, 8, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(244, 196, 88, 0.45);
+  box-shadow:
+    0 22px 48px rgba(12, 5, 1, 0.58),
+    inset 0 0 0 1px rgba(244, 196, 88, 0.14),
+    inset 0 1px 0 rgba(255, 232, 179, 0.22);
+}
+
+.arcade-cta {
+  background: linear-gradient(180deg, #e8521a 0%, #b82e0b 100%);
+  color: #fff8eb;
+  border: 1px solid rgba(255, 220, 165, 0.35);
+  box-shadow:
+    0 4px 0 #6b1704,
+    0 10px 22px rgba(20, 6, 1, 0.45),
+    inset 0 1px 0 rgba(255, 236, 204, 0.42);
+}
+
+.arcade-cta:hover {
+  filter: brightness(1.07);
+}
+
+.arcade-cta:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #6b1704,
+    0 4px 12px rgba(20, 6, 1, 0.4),
+    inset 0 1px 0 rgba(255, 236, 204, 0.32);
+}
+
+.title-text-shadow {
+  text-shadow:
+    0 4px 0 #3b1406,
+    0 10px 26px rgba(16, 6, 1, 0.82);
+}
+
+.subtitle-text-shadow {
+  text-shadow: 0 2px 10px rgba(14, 5, 1, 0.9);
+}
+
 @keyframes bubble-pop {
   0% {
     opacity: 0;
