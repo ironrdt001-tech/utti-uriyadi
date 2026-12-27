@@ -18,7 +18,7 @@
 
 <br />
 
-### **[Play Live on Vercel](https://utti-uriyadi.vercel.app/)**
+<h2 align="center"><a href="https://utti-uriyadi.vercel.app/">Play Live on Vercel</a></h2>
 
 *Headphones are worth wearing for the stereo rope creaks and shouting crowd. If you play on mute, the Top-Rope Radar and crowd bubbles still give you everything you need to win.*
 
