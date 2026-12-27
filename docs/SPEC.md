@@ -1,5 +1,7 @@
 # UTTI // URIYADI — Master Game Specification
 
+> **Note:** This document is the initial design specification; the final shipped build expanded on it with the hybrid real-world festival SFX and 66-clip Sarvam AI (`bulbul:v3`) regional voice bank documented in `../README.md`.
+
 ## 1. Concept & Identity
 - **Title:** UTTI // URIYADI — The Blindfolded Festival Courtyard Challenge
 - **Theme:** Pan-South Indian festival pot-breaking tradition (Telugu *Utti Kottadam* / Krishnashtami & Sankranti, Tamil *Uriyadi* / Pongal, Kerala *Uriyadi* / Onam).

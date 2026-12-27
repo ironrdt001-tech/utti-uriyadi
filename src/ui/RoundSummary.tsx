@@ -36,10 +36,16 @@ export function RoundSummary({
         e.stopPropagation();
       }}
     >
-      <div className="glass-panel max-w-xl w-full max-h-[90vh] overflow-y-auto rounded-3xl p-6 text-center sm:p-7">
+      <div
+        className={`glass-panel w-full max-w-xl max-h-[94vh] overflow-y-auto rounded-3xl text-center ${
+          isVictory ? 'p-4 sm:p-5' : 'p-6 sm:p-7'
+        }`}
+      >
         {/* Header badge */}
         <div
-          className={`mb-2 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold uppercase tracking-widest ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold uppercase tracking-widest ${
+            isVictory ? 'mb-1 py-0.5' : 'mb-2 py-1'
+          } ${
             isFail
               ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
               : 'border-amber-300/45 bg-amber-500/20 text-amber-200'
@@ -61,7 +67,11 @@ export function RoundSummary({
         </div>
 
         {/* Main title */}
-        <h2 className="font-display text-4xl font-black tracking-tight text-amber-50">
+        <h2
+          className={`font-display font-black tracking-tight text-amber-50 ${
+            isVictory ? 'text-3xl' : 'text-4xl'
+          }`}
+        >
           {isVictory
             ? state.celebrationText ?? 'PWOLI!'
             : isClear
@@ -74,25 +84,29 @@ export function RoundSummary({
         )}
 
         {(isClear || isVictory) && (
-          <p className="mt-1.5 text-xs font-semibold tracking-wide text-amber-200/85">
+          <p
+            className={`text-xs font-semibold tracking-wide text-amber-200/85 ${
+              isVictory ? 'mt-0.5' : 'mt-1.5'
+            }`}
+          >
             The whole courtyard erupts in cheers!
           </p>
         )}
 
         {/* Victory Grade + Best Score */}
         {isVictory && state.finalGrade && (
-          <div className="mt-4 flex items-center justify-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-400 to-orange-500 font-display text-4xl font-black text-stone-950 shadow-lg">
+          <div className="mt-2.5 flex items-center justify-center gap-3.5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-400 to-orange-500 font-display text-3xl font-black text-stone-950 shadow-lg">
               {state.finalGrade}
             </div>
-            <div className="text-left">
-              <div className="text-xs font-semibold uppercase tracking-wider text-amber-200/75">
+            <div className="text-left leading-tight">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-200/75">
                 Total Score
               </div>
-              <div className="font-display text-3xl font-black text-amber-50">
+              <div className="font-display text-2xl font-black text-amber-50">
                 {state.totalScore}
               </div>
-              <div className="text-xs text-amber-300">
+              <div className="text-[11px] text-amber-300">
                 Best: {state.bestScore}
               </div>
             </div>
@@ -101,12 +115,20 @@ export function RoundSummary({
 
         {/* Score Breakdown */}
         {breakdown && (
-          <div className="mt-4 rounded-2xl border border-amber-300/20 bg-black/30 p-3.5 text-left text-xs">
-            <div className="mb-2 flex justify-between font-bold text-amber-300">
+          <div
+            className={`rounded-2xl border border-amber-300/20 bg-black/30 text-left text-xs ${
+              isVictory ? 'mt-2.5 p-2.5' : 'mt-4 p-3.5'
+            }`}
+          >
+            <div
+              className={`flex justify-between font-bold text-amber-300 ${
+                isVictory ? 'mb-1' : 'mb-2'
+              }`}
+            >
               <span>Round {state.roundConfig.roundNumber} Score Breakdown</span>
               <span>+{breakdown.roundTotal}</span>
             </div>
-            <div className="space-y-1 text-amber-100/85">
+            <div className={isVictory ? 'space-y-0.5 text-amber-100/85' : 'space-y-1 text-amber-100/85'}>
               <Row label="Pot Shatter Base" value={`+${breakdown.basePoints}`} />
               <Row
                 label={`Time Remaining (${breakdown.timeRemainingRounded}s × 25)`}
@@ -136,8 +158,16 @@ export function RoundSummary({
         )}
 
         {/* Honest vs Troll Faction Reveal */}
-        <div className="mt-4 rounded-2xl border border-amber-300/20 bg-black/25 p-3 text-left">
-          <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-amber-200/75">
+        <div
+          className={`rounded-2xl border border-amber-300/20 bg-black/25 text-left ${
+            isVictory ? 'mt-2.5 p-2.5' : 'mt-4 p-3'
+          }`}
+        >
+          <div
+            className={`text-[11px] font-bold uppercase tracking-wider text-amber-200/75 ${
+              isVictory ? 'mb-1.5' : 'mb-2'
+            }`}
+          >
             Crowd Faction Reveal
           </div>
           <div
@@ -178,13 +208,17 @@ export function RoundSummary({
 
         {/* Cultural Heritage End-Card on Victory */}
         {isVictory && (
-          <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-100/85">
+          <p className="mt-2.5 rounded-xl border border-amber-400/20 bg-amber-500/10 p-2.5 text-[11px] leading-snug text-amber-100/85">
             {CULTURAL_HERITAGE_NOTE}
           </p>
         )}
 
         {/* Primary Actions */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div
+          className={`flex flex-wrap items-center justify-center gap-3 ${
+            isVictory ? 'mt-3.5' : 'mt-5'
+          }`}
+        >
           {isClear && (
             <button
               type="button"

@@ -34,6 +34,12 @@ Across South India, sunlit village courtyards erupt during **Krishnashtami, Sank
 
 **UTTI // URIYADI** reimagines that festival tradition as a tense, replayable **sensory + social-deduction arcade game** — NOT a generic click-the-pot mini-game. After a disorienting **3× courtyard spin**, a handloom woven blindfold snaps down. You have **3 bamboo stick swings**, **30 seconds**, and **3 Eagle Vision sonar pulses** to read the swinging pot through spatial audio, mute-proof visual radar, turmeric water peeks, and lying neighborhood factions.
 
+### Project Objectives
+
+- **Celebrate Living Cultural Heritage:** Turn South India's *Utti Kottadam / Uriyadi* tradition into an authentic, playful experience honoring Telugu, Tamil, and Malayalam festival flavor.
+- **Demonstrate Clean, Modular Architecture:** Decouple simulation physics, AI, and particles (`src/engine/`, zero React dependencies) from Canvas 2D rendering, hybrid Web Audio, and thin React UI overlays.
+- **Deliver Accessible, Mute-Proof Design:** Pair spatial 3D audio and regional voice acting with the Top-Rope Visual Radar, Miss Ghost outlines, and English sub-labels so every round is fair and completable with sound off.
+
 ---
 
 ## Signature Features & Engineering Highlights
@@ -161,7 +167,7 @@ utti-uriyadi/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/YOUR-USERNAME/utti-uriyadi.git
+git clone https://github.com/ironrdt001-tech/utti-uriyadi.git
 cd utti-uriyadi
 
 # 2. Install dependencies
@@ -179,6 +185,7 @@ npm run build
 ## Credits & Attribution
 
 - **Game Engine, Physics, Renderers & Hybrid Audio Architecture:** Custom TypeScript + HTML5 Canvas 2D + Web Audio API built for the hackathon.
+- **UI Libraries & Typography:** [`lucide-react`](https://lucide.dev/) for crisp HUD iconography, [Google Fonts](https://fonts.google.com/) (`Outfit` & `Space Grotesk`) for display and UI typography, and [Tailwind CSS](https://tailwindcss.com/) for frosted-glass overlay styling.
 - **Courtyard Artwork & Animated Banner:** Custom generated South Indian festival courtyard illustration (`courtyard-bg.jpg` & `courtyard-title.gif`).
 - **Real-World Festival Audio (`public/assets/sfx/`):** Trimmed, high-pass filtered, and LUFS-normalized South Indian festival street drum, terracotta pot shatter, and live crowd cheering recordings.
 - **Regional Crowd Voice Cast (`public/assets/voices/`):** 12-actor, 66-clip Telugu, Tamil, and Malayalam festival callout & reaction pack synthesized via **Sarvam AI (`bulbul:v3`)** — processed offline and bundled statically as MP3s (zero runtime API calls or keys required).
