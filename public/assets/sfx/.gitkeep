@@ -1,0 +1,5 @@
+# Place the trimmed ~3.0s 128kbps crowd celebration roar here as:
+#   crowd-celebration.mp3
+# VoiceBank automatically preloads /assets/sfx/crowd-celebration.mp3 with
+# randomized start offset, pitch, and stereo lean — and falls back gracefully
+# to the procedural stereo cheer/applause swell if the file is absent.
