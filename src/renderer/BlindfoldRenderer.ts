@@ -552,8 +552,8 @@ export class BlindfoldRenderer {
   }
 
   /**
-   * 4 festive floating crowd celebration bubbles synced to the staggered
-   * multi-voice street eruption (`win_*` clips) after a True Pot shatter.
+   * 3 spaced-out festive crowd celebration bubbles synced to the staggered
+   * lead + secondary street eruption (`win_*` clips) after a True Pot shatter.
    */
   private renderCelebrationBubbles(
     ctx: CanvasRenderingContext2D,
@@ -568,10 +568,9 @@ export class BlindfoldRenderer {
       driftX: number;
       color: string;
     }> = [
-      { text: 'KEKA RAA!', delay: 0.06, startX: 190, startY: WORLD_HEIGHT - 135, driftX: 28, color: '#fde047' },
-      { text: 'PODI GETHU!', delay: 0.24, startX: WORLD_WIDTH - 195, startY: WORLD_HEIGHT - 150, driftX: -32, color: '#fb923c' },
-      { text: 'SHABASH!', delay: 0.44, startX: 260, startY: WORLD_HEIGHT - 235, driftX: 18, color: '#a3e635' },
-      { text: 'PWOLI!', delay: 0.62, startX: WORLD_WIDTH - 265, startY: WORLD_HEIGHT - 245, driftX: -20, color: '#fb7185' },
+      { text: 'KEKA RAA!', delay: 0.18, startX: 210, startY: WORLD_HEIGHT - 145, driftX: 20, color: '#fde047' },
+      { text: 'PODI GETHU!', delay: 0.48, startX: WORLD_WIDTH - 215, startY: WORLD_HEIGHT - 155, driftX: -20, color: '#fb923c' },
+      { text: 'PWOLI!', delay: 0.78, startX: 265, startY: WORLD_HEIGHT - 270, driftX: 14, color: '#fb7185' },
     ];
 
     ctx.save();

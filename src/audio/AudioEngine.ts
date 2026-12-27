@@ -65,6 +65,7 @@ export class AudioEngine {
 
   // Active one-shot celebration SFX sources so they stop cleanly on Next Round / Title / Mute.
   private readonly celebrationSfxSources = new Set<OneShotRecord>();
+  private celebrationTriggered = false;
   private muted = false;
 
   /**
@@ -230,6 +231,7 @@ export class AudioEngine {
 
   /** Resets loop timers, stops any ringing celebration, and plays spin whoosh. */
   public playSpinIntro(): void {
+    this.celebrationTriggered = false;
     this.voiceBank.stopAll(this.ctx);
     this.stopCelebrationSfx(0.06);
     this.spatialPot.reset();
@@ -243,17 +245,21 @@ export class AudioEngine {
   }
 
   /**
-   * Real Clay Shatter + Layered Street Party Eruption:
-   * 1. Fade out `street-drums-loop.mp3` immediately (`80ms`) & stop directions.
-   * 2. Fire `pot-shatter.mp3` at `t+0ms` (`0.85` gain, `0.95–1.05` rate) +
-   *    subtle gold-coin jingle tail at `t+110ms`.
-   * 3. At `t+50ms`, fire BOTH `crowd-celebration.mp3` (`0.52` gain, `loop=false`)
-   *    AND `celebration-drums.mp3` (`0.42` gain, `loop=false`).
-   * 4. Layer 2–3 staggered non-repeating human `win_*` shouts right over the swell.
+   * Choreographed Clay Shatter + Staggered Street Celebration (single-fire per round):
+   * - Immediately cancels/fast-fades street drums (`65ms`) and ALL stale pre-hit
+   *   voices/reactions (`60ms`) so nothing bleeds over impact.
+   * - `t+0ms`: Crisp `pot-shatter.mp3` (`0.88` gain, `0.95–1.05` rate) + coin jingle tail (`t+110ms`).
+   * - `t+160ms`: `celebration-drums.mp3` (`0.36` gain, `loop=false`).
+   * - `t+180ms`: `crowd-celebration.mp3` (`0.38` gain, `70ms` fade-in, `loop=false`).
+   * - `t+170–850ms`: 1 lead cheer + 1–2 lower-gain stereo-panned secondary shouts.
    */
   public playPotShatter(): void {
-    this.stopStreetDrums(0.08);
-    this.voiceBank.stopDirections(this.ctx);
+    if (this.celebrationTriggered) return;
+    this.celebrationTriggered = true;
+
+    this.stopStreetDrums(0.065);
+    this.stopCelebrationSfx(0.05);
+    this.voiceBank.stopAll(this.ctx, 0.06);
     if (!this.ready()) return;
 
     const ctx = this.ctx!;
@@ -263,16 +269,16 @@ export class AudioEngine {
     const hasLiveShatter = this.playOneShotSfx(
       this.potShatterBuffer,
       now,
-      0.85,
+      0.88,
       rand(0.95, 1.05)
     );
-    const hasLiveRoar = this.voiceBank.playCrowdRoar(ctx, dest);
     const hasLiveCelDrums = this.playOneShotSfx(
       this.celebrationDrumsBuffer,
-      now + 0.05,
-      0.42,
-      rand(0.96, 1.04)
+      now + 0.16,
+      0.36,
+      rand(0.97, 1.03)
     );
+    const hasLiveRoar = this.voiceBank.playCrowdRoar(ctx, dest);
 
     // Coin jingle tail + procedural fallback only for any clip not yet decoded.
     this.percussion.playPotShatter(
@@ -306,6 +312,7 @@ export class AudioEngine {
 
   /** Round fail: fades out street drums, stops directions, plays fail tease. */
   public playRoundFail(): void {
+    this.celebrationTriggered = false;
     this.stopStreetDrums(0.14);
     this.voiceBank.stopDirections(this.ctx);
     if (!this.ready()) return;
@@ -359,6 +366,7 @@ export class AudioEngine {
 
   /** Stops all active voices, celebration SFX, and street drums cleanly. */
   public stopVoices(): void {
+    this.celebrationTriggered = false;
     this.voiceBank.stopAll(this.ctx);
     this.stopCelebrationSfx(0.06);
     this.stopStreetDrums(0.08);
@@ -366,6 +374,7 @@ export class AudioEngine {
 
   /** Releases audio context and procedural loops cleanly on unmount. */
   public dispose(): void {
+    this.celebrationTriggered = false;
     this.stopStreetDrums(0.02);
     this.stopCelebrationSfx(0.02);
     this.voiceBank.stopAll(this.ctx);

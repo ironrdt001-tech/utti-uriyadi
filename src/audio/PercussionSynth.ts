@@ -357,22 +357,22 @@ export class PercussionSynth {
       ];
 
       for (const hit of fills[patternIdx]) {
-        const t = now + hit.offset;
-        if (hit.body > 0) this.triggerParaiBody(ctx, dest, t, hit.body);
-        if (hit.snap > 0) this.triggerParaiSnap(ctx, dest, t, hit.snap);
+        const t = now + 0.08 + hit.offset;
+        if (hit.body > 0) this.triggerParaiBody(ctx, dest, t, hit.body * 0.85);
+        if (hit.snap > 0) this.triggerParaiSnap(ctx, dest, t, hit.snap * 0.85);
       }
     }
 
-    // 50% chance of a quick festive high crowd-whistle chirp right after smash.
-    if (Math.random() < 0.5) {
-      this.playCrowdWhistle(ctx, dest, now + 0.14 + Math.random() * 0.1);
+    // 30% chance of a soft festive crowd-whistle chirp after the lead cheer onset.
+    if (Math.random() < 0.3) {
+      this.playCrowdWhistle(ctx, dest, now + 0.28 + Math.random() * 0.1);
     }
 
     // Procedural stereo applause/cheer fallback when live crowd-roar MP3 is absent.
     if (!hasLiveCrowdRoar) {
       for (const [pan, freq, peak] of [
-        [-0.55, 840, 0.13],
-        [0.55, 1180, 0.12],
+        [-0.55, 840, 0.11],
+        [0.55, 1180, 0.1],
       ] as const) {
         const swell = ctx.createBufferSource();
         swell.buffer = buf;
@@ -381,28 +381,28 @@ export class PercussionSynth {
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
         filter.Q.value = 0.75;
-        filter.frequency.setValueAtTime(freq * 0.8, now + 0.05);
-        filter.frequency.linearRampToValueAtTime(freq * 1.18, now + 0.75);
+        filter.frequency.setValueAtTime(freq * 0.8, now + 0.18);
+        filter.frequency.linearRampToValueAtTime(freq * 1.18, now + 0.88);
 
         const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, now + 0.05);
-        g.gain.linearRampToValueAtTime(peak, now + 0.32);
-        g.gain.setValueAtTime(peak * 0.9, now + 0.95);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 1.72);
+        g.gain.setValueAtTime(0.001, now + 0.18);
+        g.gain.linearRampToValueAtTime(peak, now + 0.45);
+        g.gain.setValueAtTime(peak * 0.9, now + 1.05);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.82);
 
         const lfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
         lfo.type = 'triangle';
         lfo.frequency.value = pan < 0 ? 7.4 : 8.1;
-        lfoGain.gain.value = 0.032;
+        lfoGain.gain.value = 0.028;
         lfo.connect(lfoGain).connect(g.gain);
 
         const panner = createPanNode(ctx, pan);
         swell.connect(filter).connect(g).connect(panner).connect(dest);
-        swell.start(now + 0.05);
-        swell.stop(now + 1.75);
-        lfo.start(now + 0.05);
-        lfo.stop(now + 1.75);
+        swell.start(now + 0.18);
+        swell.stop(now + 1.85);
+        lfo.start(now + 0.18);
+        lfo.stop(now + 1.85);
       }
     }
   }
@@ -426,8 +426,8 @@ export class PercussionSynth {
 
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.001, startTime);
-    g.gain.linearRampToValueAtTime(0.085, startTime + 0.03);
-    g.gain.setValueAtTime(0.075, startTime + 0.24);
+    g.gain.linearRampToValueAtTime(0.06, startTime + 0.03);
+    g.gain.setValueAtTime(0.052, startTime + 0.24);
     g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.37);
 
     osc.connect(g).connect(panner);

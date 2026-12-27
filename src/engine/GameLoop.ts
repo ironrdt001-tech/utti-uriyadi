@@ -692,6 +692,8 @@ export class GameLoop {
         s.screenShake = 0.95;
         s.phase = 'HITSTOP';
         s.hitstopTimer = HITSTOP_DURATION;
+        s.callouts = [];
+        s.shoutWaves = [];
         s.turmericSplash.active = false;
         s.eagleVision.isActive = false;
         this.callbacks.onHitTrue?.();

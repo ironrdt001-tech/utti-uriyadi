@@ -369,8 +369,9 @@ export class VoiceBank {
 
   /**
    * Plays the optional real live crowd roar (`/assets/sfx/crowd-celebration.mp3`)
-   * ~50ms after the clay crack at `0.52` gain with randomized start offset
-   * (`0.00–0.15s`), pitch (`0.95–1.05`), and stereo lean (`-0.18..+0.18`).
+   * ~180ms after impact (leaving `t+0..160ms` unobstructed for the clay shatter)
+   * with a smooth `70ms` fade-in to `0.38` gain, randomized start offset
+   * (`0.00–0.15s`), pitch (`0.95–1.05`), and subtle stereo lean (`-0.18..+0.18`).
    * Strictly one-shot (`loop = false`).
    */
   public playCrowdRoar(ctx: AudioContext, dest: AudioNode): boolean {
@@ -378,7 +379,7 @@ export class VoiceBank {
     if (!buffer) return false;
 
     const now = ctx.currentTime;
-    const startTime = now + 0.05;
+    const startTime = now + 0.18;
     const maxOffset = Math.max(0, buffer.duration - 0.5);
     const startOffset = Math.min(rand(0.0, 0.15), maxOffset);
 
@@ -389,7 +390,7 @@ export class VoiceBank {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.001, startTime);
-    gain.gain.linearRampToValueAtTime(0.52, startTime + 0.025);
+    gain.gain.linearRampToValueAtTime(0.38, startTime + 0.07);
 
     const panner = createPanNode(ctx, rand(-0.18, 0.18));
     source.connect(gain).connect(panner).connect(dest);
@@ -410,42 +411,56 @@ export class VoiceBank {
   }
 
   /**
-   * Randomized Celebration Director: stops ONLY `directionSources`, draws
-   * 2 to 3 distinct `win_*` clips from the persistent cross-round shuffle bag,
-   * and fires them with organic stagger timings, shuffled stereo positions,
-   * and excited `playbackRate` (`1.04–1.14`). Strictly one-shot.
+   * Choreographed Celebration Director: draws 2 to 3 distinct `win_*` clips
+   * from the persistent cross-round shuffle bag:
+   * - Lead cheer (`t+170..210ms`): near-center (`-0.18..+0.18`), `0.86` gain.
+   * - Secondary 1 (`t+450..560ms`): panned L/R (`0.62–0.74`), `0.56` gain (`~0.65×`).
+   * - Secondary 2 (`t+720..850ms`, 55% chance): opposite side, `0.50` gain (`~0.58×`).
+   * Strictly one-shot (`loop = false`).
    */
   public playCelebrationEruption(ctx: AudioContext, dest: AudioNode): void {
-    this.stopDirections(ctx);
+    this.stopDirections(ctx, 0.06);
 
-    const count = Math.random() < 0.35 ? 2 : 3;
-    const staggerRanges: Array<[number, number]> = [
-      [0.06, 0.14],
-      [0.24, 0.39],
-      [0.44, 0.62],
-    ];
-    const basePans = shuffle([-0.68, 0.68, 0.0]);
+    const count = Math.random() < 0.45 ? 2 : 3;
+    const firstSide = Math.random() < 0.5 ? -1 : 1;
     const used = new Set<number>();
     const now = ctx.currentTime;
+
+    const slots: Array<{ delay: number; pan: number; gain: number; rate: number }> = [
+      {
+        delay: rand(0.17, 0.21),
+        pan: rand(-0.18, 0.18),
+        gain: 0.86,
+        rate: rand(1.03, 1.1),
+      },
+      {
+        delay: rand(0.45, 0.56),
+        pan: clamp(firstSide * rand(0.62, 0.74), -0.8, 0.8),
+        gain: 0.56,
+        rate: rand(1.04, 1.12),
+      },
+      {
+        delay: rand(0.72, 0.85),
+        pan: clamp(-firstSide * rand(0.62, 0.74), -0.8, 0.8),
+        gain: 0.5,
+        rate: rand(1.04, 1.12),
+      },
+    ];
 
     for (let i = 0; i < count; i += 1) {
       const idx = this.pickDecodedReaction('win', used);
       if (idx === null) continue;
       used.add(idx);
 
-      const [minD, maxD] = staggerRanges[i];
-      const pan = clamp(basePans[i] + rand(-0.08, 0.08), -0.82, 0.82);
-      const gain = i === 0 ? 0.94 : i === 1 ? 0.91 : 0.96;
-      const rate = rand(1.04, 1.14);
-
+      const slot = slots[i];
       this.scheduleReaction(
         ctx,
         dest,
         `reactions/win_${idx}`,
-        now + rand(minD, maxD),
-        pan,
-        gain,
-        rate
+        now + slot.delay,
+        slot.pan,
+        slot.gain,
+        slot.rate
       );
     }
   }
@@ -534,27 +549,27 @@ export class VoiceBank {
   }
 
   /** Stops ONLY directional callouts, letting celebrations ring out cleanly. */
-  public stopDirections(ctx: AudioContext | null): void {
+  public stopDirections(ctx: AudioContext | null, fadeSeconds = 0.05): void {
     if (!ctx) {
       this.directionSources.clear();
       return;
     }
     const now = ctx.currentTime;
     for (const voice of [...this.directionSources]) {
-      this.fadeOutAndStop(this.directionSources, voice, now, 0.05);
+      this.fadeOutAndStop(this.directionSources, voice, now, fadeSeconds);
     }
   }
 
   /** Cleanly fades out and stops ALL directional and reaction voice playback. */
-  public stopAll(ctx: AudioContext | null): void {
-    this.stopDirections(ctx);
+  public stopAll(ctx: AudioContext | null, fadeSeconds = 0.05): void {
+    this.stopDirections(ctx, fadeSeconds);
     if (!ctx) {
       this.reactionSources.clear();
       return;
     }
     const now = ctx.currentTime;
     for (const voice of [...this.reactionSources]) {
-      this.fadeOutAndStop(this.reactionSources, voice, now, 0.05);
+      this.fadeOutAndStop(this.reactionSources, voice, now, fadeSeconds);
     }
   }
 
