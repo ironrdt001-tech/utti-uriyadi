@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioEngine } from './audio/AudioEngine';
 import { GameLoop } from './engine/GameLoop';
 import {
+  PLAY_MAX_X,
+  PLAY_MIN_X,
   WORLD_HEIGHT,
   WORLD_WIDTH,
   type FactionId,
@@ -15,26 +17,89 @@ import { getSpinPanX } from './renderer/SpinCamera';
 import { StickRenderer } from './renderer/StickRenderer';
 import { CrowdBubbles } from './ui/CrowdBubbles';
 import { HowToPlayModal } from './ui/HowToPlayModal';
+import { MobileControls } from './ui/MobileControls';
 import { RoundSummary } from './ui/RoundSummary';
 import { TitleScreen } from './ui/TitleScreen';
 import { TopBar } from './ui/TopBar';
 import { TunedOutChips } from './ui/TunedOutChips';
 
+interface ViewportMode {
+  isMobilePortrait: boolean;
+  isMobileLandscape: boolean;
+}
+
+function detectViewportMode(): ViewportMode {
+  if (typeof window === 'undefined') {
+    return { isMobilePortrait: false, isMobileLandscape: false };
+  }
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const narrow = window.innerWidth <= 900 || window.innerHeight <= 500;
+  const isMobile = coarse || narrow;
+  if (!isMobile) {
+    return { isMobilePortrait: false, isMobileLandscape: false };
+  }
+  const portrait = window.innerHeight > window.innerWidth;
+  return {
+    isMobilePortrait: portrait,
+    isMobileLandscape: !portrait,
+  };
+}
+
 /**
- * Root thin React shell hosting the responsive full-bleed 16:9 HTML5 Canvas 2D
- * stage and frosted-glass HUD overlays. All simulation, physics, AI, particles,
- * and procedural Web Audio stay cleanly decoupled in `src/engine/` & `src/audio/`.
+ * Root thin React shell hosting the responsive 16:9 HTML5 Canvas 2D stage and
+ * frosted-glass HUD overlays. Automatically adapts between:
+ * - Desktop (`1280×720+`): identical full-bleed 16:9 experience.
+ * - Mobile Portrait: docked Top HUD + full-width 16:9 stage + handheld Aim Rail deck.
+ * - Mobile Landscape: fullscreen 16:9 stage + compact Top HUD + floating thumb buttons.
  */
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gameLoopRef = useRef<GameLoop | null>(null);
   const audioEngineRef = useRef<AudioEngine | null>(null);
+  const touchStateRef = useRef<{
+    id: number;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
 
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [viewport, setViewport] = useState<ViewportMode>(detectViewportMode);
 
   const showHelpRef = useRef(false);
   showHelpRef.current = showHelp;
+
+  // Keep viewport layout mode synced on resize and orientation changes.
+  useEffect(() => {
+    const syncViewport = () => setViewport(detectViewportMode());
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+    };
+  }, []);
+
+  // Unlock Web Audio reliably on the very first touchstart or pointerdown on iOS/Android.
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      audioEngineRef.current?.unlock();
+    };
+    window.addEventListener('touchstart', handleFirstGesture, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener('pointerdown', handleFirstGesture, {
+      once: true,
+      passive: true,
+    });
+    return () => {
+      window.removeEventListener('touchstart', handleFirstGesture);
+      window.removeEventListener('pointerdown', handleFirstGesture);
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -60,7 +125,6 @@ export function App() {
     syncCanvasResolution();
 
     const renderFrame = (state: GameState, dt: number) => {
-      // Drive living crowd murmur, spatialized rope-creaks & Parai drum pulse.
       audioEngine.update(state, dt, showHelpRef.current);
 
       ctx.save();
@@ -72,7 +136,6 @@ export function App() {
       }
 
       // Layers 1-3: sunlit scene (courtyard + pulleys + pots + shatter FX).
-      // The spin-intro pan moves the whole scene together so everything stays welded.
       ctx.save();
       const panX = getSpinPanX(state);
       if (panX !== 0) ctx.translate(panX, 0);
@@ -135,7 +198,7 @@ export function App() {
     }
   }, [showHelp]);
 
-  // Keyboard bindings for stance movement, stick swing, Eagle Vision, and modal close.
+  // Keyboard bindings for desktop play.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const loop = gameLoopRef.current;
@@ -220,6 +283,17 @@ export function App() {
   const handleCanvasPointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
       if (showHelp) return;
+      if (e.pointerType === 'touch') {
+        const active = touchStateRef.current;
+        if (!active || active.id !== e.pointerId) return;
+        const dx = e.clientX - active.startX;
+        const dy = e.clientY - active.startY;
+        if (Math.hypot(dx, dy) >= 8) {
+          active.moved = true;
+        }
+        gameLoopRef.current?.setPointerWorldX(mapClientXToWorld(e.clientX));
+        return;
+      }
       gameLoopRef.current?.setPointerWorldX(mapClientXToWorld(e.clientX));
     },
     [mapClientXToWorld, showHelp]
@@ -229,14 +303,50 @@ export function App() {
     (e: React.PointerEvent<HTMLCanvasElement>) => {
       if (showHelp) return;
       audioEngineRef.current?.unlock();
+
+      // Touch never swings on pointerdown — only drags to aim or fires on crisp tap (<8px).
+      if (e.pointerType === 'touch') {
+        touchStateRef.current = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        gameLoopRef.current?.setPointerWorldX(mapClientXToWorld(e.clientX));
+        return;
+      }
+
       if (e.button === 0) {
         gameLoopRef.current?.triggerSwing();
       } else if (e.button === 2) {
         gameLoopRef.current?.triggerEagleVision();
       }
     },
+    [mapClientXToWorld, showHelp]
+  );
+
+  const handleCanvasPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLCanvasElement>) => {
+      if (e.pointerType !== 'touch') return;
+      const active = touchStateRef.current;
+      touchStateRef.current = null;
+      if (!active || active.id !== e.pointerId || showHelp) return;
+      // Fire a swing only on an explicit crisp tap (<8px movement), never on drag release.
+      if (!active.moved) {
+        gameLoopRef.current?.triggerSwing();
+      }
+    },
     [showHelp]
   );
+
+  const handleCanvasPointerCancel = useCallback(() => {
+    touchStateRef.current = null;
+  }, []);
+
+  const handleAimNormalized = useCallback((t: number) => {
+    const worldX = PLAY_MIN_X + t * (PLAY_MAX_X - PLAY_MIN_X);
+    gameLoopRef.current?.setPointerWorldX(worldX);
+  }, []);
 
   const handleToggleMute = useCallback(() => {
     const audio = audioEngineRef.current;
@@ -251,44 +361,115 @@ export function App() {
     gameLoopRef.current?.tuneOutFaction(factionId);
   }, []);
 
-  // Spin-intro banner fades out as the woven cloth snaps down.
+  const handleTriggerSwing = useCallback(() => {
+    audioEngineRef.current?.unlock();
+    gameLoopRef.current?.triggerSwing();
+  }, []);
+
+  const handleTriggerEagleVision = useCallback(() => {
+    audioEngineRef.current?.unlock();
+    gameLoopRef.current?.triggerEagleVision();
+  }, []);
+
+  const { isMobilePortrait, isMobileLandscape } = viewport;
+  const bubbleLayoutMode = isMobilePortrait
+    ? 'portrait'
+    : isMobileLandscape
+      ? 'landscape'
+      : 'desktop';
+
   const spinProgress =
     gameState && gameState.phase === 'SPIN_INTRO'
       ? 1 - gameState.spinIntroTimer / gameState.spinIntroDuration
       : 0;
   const spinBannerOpacity = Math.max(0, Math.min(1, 1 - (spinProgress - 0.55) / 0.17));
 
+  // Shared modal overlays (rendered inside <main> on portrait so they fill 100dvh,
+  // or inside the 16:9 stage on desktop & landscape).
+  const modals = gameState ? (
+    <>
+      {gameState.phase === 'TITLE' && (
+        <TitleScreen
+          bestScore={gameState.bestScore}
+          onStart={() => {
+            audioEngineRef.current?.unlock();
+            gameLoopRef.current?.startNewGame();
+          }}
+          onShowHelp={() => setShowHelp(true)}
+        />
+      )}
+
+      <RoundSummary
+        state={gameState}
+        onNextRound={() => {
+          audioEngineRef.current?.unlock();
+          gameLoopRef.current?.nextRound();
+        }}
+        onRetryRound={() => {
+          audioEngineRef.current?.unlock();
+          gameLoopRef.current?.retryRound();
+        }}
+        onPlayAgain={() => {
+          audioEngineRef.current?.unlock();
+          gameLoopRef.current?.startNewGame();
+        }}
+        onReturnToTitle={() => gameLoopRef.current?.returnToTitle()}
+      />
+
+      <HowToPlayModal open={showHelp} onClose={() => setShowHelp(false)} />
+    </>
+  ) : null;
+
   return (
-    <main className="flex h-screen w-screen items-center justify-center bg-stone-950">
-      {/* Full-bleed 16:9 game stage (letterboxes only on non-16:9 screens) */}
+    <main
+      className={`courtyard-backdrop relative flex h-[100dvh] w-screen select-none overflow-hidden touch-none ${
+        isMobilePortrait ? 'flex-col justify-between' : 'items-center justify-center'
+      }`}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {/* Portrait Mode: Docked readable HUD above the 16:9 courtyard */}
+      {isMobilePortrait && gameState && gameState.phase !== 'TITLE' && (
+        <TopBar
+          state={gameState}
+          docked
+          onToggleMute={handleToggleMute}
+          onShowHelp={() => setShowHelp(true)}
+          onTriggerEagleVision={handleTriggerEagleVision}
+        />
+      )}
+
+      {/* Full-bleed 16:9 game stage (proportionally welded across every viewport) */}
       <div
-        className="relative aspect-video w-full max-h-screen max-w-[177.78vh] overflow-hidden bg-stone-900"
-        onContextMenu={(e) => e.preventDefault()}
+        className={`relative aspect-video overflow-hidden bg-stone-900 ${
+          isMobilePortrait
+            ? 'w-full shrink-0'
+            : 'w-full max-h-[100dvh] max-w-[177.78dvh]'
+        }`}
       >
         <canvas
           ref={canvasRef}
-          className={`block h-full w-full ${
+          className={`block h-full w-full touch-none ${
             gameState?.phase === 'PLAYING' ? 'cursor-crosshair' : 'cursor-default'
           }`}
           onPointerMove={handleCanvasPointerMove}
           onPointerDown={handleCanvasPointerDown}
+          onPointerUp={handleCanvasPointerUp}
+          onPointerCancel={handleCanvasPointerCancel}
         />
 
-        {/* Thin HUD overlays */}
-        {gameState && gameState.phase !== 'TITLE' && (
+        {/* Desktop & Landscape Mode: Floating HUD inside top edge */}
+        {!isMobilePortrait && gameState && gameState.phase !== 'TITLE' && (
           <TopBar
             state={gameState}
+            compact={isMobileLandscape}
             onToggleMute={handleToggleMute}
             onShowHelp={() => setShowHelp(true)}
-            onTriggerEagleVision={() => {
-              audioEngineRef.current?.unlock();
-              gameLoopRef.current?.triggerEagleVision();
-            }}
+            onTriggerEagleVision={handleTriggerEagleVision}
           />
         )}
 
         {/* Persistent "Tuned out" reminder chips */}
-        {gameState && gameState.phase === 'PLAYING' && (
+        {gameState && gameState.phase === 'PLAYING' && !isMobilePortrait && (
           <TunedOutChips factions={gameState.factions} />
         )}
 
@@ -296,21 +477,33 @@ export function App() {
         {gameState && gameState.phase === 'PLAYING' && (
           <CrowdBubbles
             callouts={gameState.callouts}
+            layoutMode={bubbleLayoutMode}
             onTuneOut={handleTuneOut}
+          />
+        )}
+
+        {/* Landscape Mode: Floating corner thumb buttons */}
+        {isMobileLandscape && gameState && (
+          <MobileControls
+            mode="landscape"
+            state={gameState}
+            onAimNormalized={handleAimNormalized}
+            onTriggerSwing={handleTriggerSwing}
+            onTriggerEagleVision={handleTriggerEagleVision}
           />
         )}
 
         {/* Spin intro banner (upper band so the hanging pot stays unobstructed) */}
         {gameState && gameState.phase === 'SPIN_INTRO' && (
           <div
-            className="pointer-events-none absolute inset-x-0 top-[18%] flex justify-center"
+            className="pointer-events-none absolute inset-x-0 top-[18%] flex justify-center px-2"
             style={{ opacity: spinBannerOpacity }}
           >
-            <div className="glass-panel rounded-2xl px-7 py-3 text-center">
-              <div className="font-display text-xs font-bold uppercase tracking-[0.25em] text-amber-300">
+            <div className="glass-panel rounded-2xl px-4 py-2 text-center sm:px-7 sm:py-3">
+              <div className="font-display text-[10px] font-bold uppercase tracking-[0.22em] text-amber-300 sm:text-xs">
                 Round {gameState.roundConfig.roundNumber} · {gameState.roundConfig.festivalName}
               </div>
-              <div className="mt-1 font-display text-2xl font-black text-amber-50">
+              <div className="mt-0.5 font-display text-base font-black text-amber-50 sm:mt-1 sm:text-2xl">
                 3× SPIN — BLINDFOLD ON!
               </div>
             </div>
@@ -322,20 +515,24 @@ export function App() {
           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
             <div className="animate-celebrate-pop text-center">
               <div
-                className="font-display text-6xl font-black tracking-tight text-amber-200 drop-shadow-[0_6px_22px_rgba(0,0,0,0.75)] sm:text-7xl"
-                style={{ WebkitTextStroke: '3px #7c2d12' }}
+                className={`font-display font-black tracking-tight text-amber-200 drop-shadow-[0_6px_22px_rgba(0,0,0,0.75)] ${
+                  isMobilePortrait ? 'text-4xl' : 'text-6xl sm:text-7xl'
+                }`}
+                style={{ WebkitTextStroke: isMobilePortrait ? '2px #7c2d12' : '3px #7c2d12' }}
               >
                 {gameState.celebrationText}
               </div>
-              <div className="mt-1 inline-block rounded-full border border-amber-300/60 bg-stone-950/70 px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-amber-300 backdrop-blur-sm">
+              <div className="mt-1 inline-block rounded-full border border-amber-300/60 bg-stone-950/70 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300 backdrop-blur-sm sm:text-xs">
                 True Pot Shattered!
               </div>
             </div>
           </div>
         )}
 
-        {/* Concise control hint (first 8s of Round 1) — top band so it never covers the stick */}
-        {gameState &&
+        {/* Desktop control hint (first 8s of Round 1) */}
+        {!isMobilePortrait &&
+          !isMobileLandscape &&
+          gameState &&
           gameState.phase === 'PLAYING' &&
           gameState.roundIndex === 0 &&
           gameState.roundPlayTime < 8 && (
@@ -346,41 +543,47 @@ export function App() {
             </div>
           )}
 
-        {/* Title overlay */}
-        {gameState && gameState.phase === 'TITLE' && (
-          <TitleScreen
-            bestScore={gameState.bestScore}
-            onStart={() => {
-              audioEngineRef.current?.unlock();
-              gameLoopRef.current?.startNewGame();
-            }}
-            onShowHelp={() => setShowHelp(true)}
-          />
-        )}
-
-        {/* Round Clear / Fail / Victory summary */}
-        {gameState && (
-          <RoundSummary
-            state={gameState}
-            onNextRound={() => {
-              audioEngineRef.current?.unlock();
-              gameLoopRef.current?.nextRound();
-            }}
-            onRetryRound={() => {
-              audioEngineRef.current?.unlock();
-              gameLoopRef.current?.retryRound();
-            }}
-            onPlayAgain={() => {
-              audioEngineRef.current?.unlock();
-              gameLoopRef.current?.startNewGame();
-            }}
-            onReturnToTitle={() => gameLoopRef.current?.returnToTitle()}
-          />
-        )}
-
-        {/* How to Play modal */}
-        <HowToPlayModal open={showHelp} onClose={() => setShowHelp(false)} />
+        {/* Desktop & Landscape modals sit inside the 16:9 stage */}
+        {!isMobilePortrait && modals}
       </div>
+
+      {/* Portrait Mode: Bottom handheld arcade thumb deck */}
+      {isMobilePortrait && gameState && (gameState.phase === 'SPIN_INTRO' || gameState.phase === 'PLAYING') && (
+        <MobileControls
+          mode="portrait"
+          state={gameState}
+          onAimNormalized={handleAimNormalized}
+          onTriggerSwing={handleTriggerSwing}
+          onTriggerEagleVision={handleTriggerEagleVision}
+        />
+      )}
+
+      {/* Portrait Mode: Compact tuned-out strip / waiting footer outside the active deck */}
+      {isMobilePortrait && gameState && gameState.phase === 'PLAYING' && (
+        <div className="pointer-events-none flex shrink-0 flex-wrap items-center justify-center gap-1.5 bg-stone-950/90 px-3 pb-1 empty:hidden">
+          {gameState.factions
+            .filter((f) => f.isActive && f.tunedOut)
+            .map((f) => (
+              <span
+                key={f.id}
+                className="rounded-full border border-rose-400/40 bg-rose-950/60 px-2 py-0.5 text-[10px] font-bold text-rose-200"
+              >
+                Muted: {f.displayName}
+              </span>
+            ))}
+        </div>
+      )}
+
+      {isMobilePortrait && gameState && gameState.phase === 'CELEBRATION' && (
+        <div className="flex flex-1 items-center justify-center px-6 text-center">
+          <div className="font-display text-lg font-bold text-amber-300">
+            The courtyard erupts in cheers!
+          </div>
+        </div>
+      )}
+
+      {/* Portrait Mode: Modals fill the entire 100dvh viewport cleanly */}
+      {isMobilePortrait && modals}
     </main>
   );
 }

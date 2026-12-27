@@ -29,16 +29,17 @@ export function RoundSummary({
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+      className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm sm:p-4"
       onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
       }}
     >
       <div
-        className={`glass-panel w-full max-w-xl max-h-[94vh] overflow-y-auto rounded-3xl text-center ${
-          isVictory ? 'p-4 sm:p-5' : 'p-6 sm:p-7'
+        className={`glass-panel max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-3xl text-center ${
+          isVictory ? 'p-4 sm:p-5' : 'p-4 sm:p-7'
         }`}
       >
         {/* Header badge */}

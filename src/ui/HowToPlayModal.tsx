@@ -11,18 +11,19 @@ export function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+      className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-4"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
       }}
+      onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
       }}
     >
       <div
-        className="glass-panel relative max-h-[94%] w-full max-w-lg overflow-y-auto rounded-3xl p-6 text-left"
+        className="glass-panel relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl p-4 text-left sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button
