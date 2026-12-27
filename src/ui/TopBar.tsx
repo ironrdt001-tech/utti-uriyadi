@@ -9,14 +9,23 @@ import type { GameState } from '../engine/types';
 
 interface TopBarProps {
   state: GameState;
+  docked?: boolean;
+  compact?: boolean;
   onToggleMute: () => void;
   onShowHelp: () => void;
   onTriggerEagleVision: () => void;
 }
 
-/** Sleek frosted-glass top HUD bar tracking round, score, timer, charges, and audio. */
+/**
+ * Sleek frosted-glass top HUD bar tracking round, score, timer, charges, and audio.
+ * - Default (Desktop): identical floating top overlay inside the 16:9 stage.
+ * - `docked` (Mobile Portrait): full-width readable strip above the 16:9 canvas.
+ * - `compact` (Mobile Landscape): tighter overlay padding inside the top edge.
+ */
 export function TopBar({
   state,
+  docked = false,
+  compact = false,
   onToggleMute,
   onShowHelp,
   onTriggerEagleVision,
@@ -29,10 +38,117 @@ export function TopBar({
       ? Math.max(0, Math.min(100, (1 - ev.cooldownTimer / ev.cooldownDuration) * 100))
       : 100;
 
+  if (docked) {
+    return (
+      <header
+        className="pointer-events-auto relative z-20 flex w-full shrink-0 flex-col gap-2 border-b border-amber-400/20 bg-stone-950/80 px-3 pt-[max(0.6rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md"
+        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <div className="glass-pill rounded-xl px-2.5 py-1 text-xs font-extrabold text-amber-400">
+              R{state.roundConfig.roundNumber}/{state.totalRounds}
+            </div>
+            <div className="glass-pill rounded-xl px-2.5 py-1 text-xs font-bold text-amber-50 tabular-nums">
+              {state.totalScore} <span className="text-[10px] text-amber-300/75">pts</span>
+            </div>
+          </div>
+
+          <div
+            className={`glass-pill flex items-center gap-1 rounded-2xl px-3.5 py-1 font-display text-base font-black tabular-nums ${
+              isUrgent
+                ? 'animate-urgent border-red-400/70 bg-red-950/75 text-red-200'
+                : 'text-amber-50'
+            }`}
+          >
+            <Clock className={`h-4 w-4 ${isUrgent ? 'text-red-400' : 'text-amber-400'}`} />
+            {Math.ceil(state.timeRemaining)}s
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onToggleMute();
+              }}
+              aria-label={state.muted ? 'Unmute spatial audio' : 'Mute spatial audio'}
+              className="glass-pill rounded-xl p-2 text-amber-100 active:scale-95"
+            >
+              {state.muted ? (
+                <VolumeX className="h-4 w-4 text-rose-300" />
+              ) : (
+                <Volume2 className="h-4 w-4 text-amber-300" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onShowHelp();
+              }}
+              aria-label="How to Play"
+              className="glass-pill rounded-xl p-2 text-amber-100 active:scale-95"
+            >
+              <HelpCircle className="h-4 w-4 text-amber-300" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <span className="truncate font-semibold text-amber-100/85">
+            {state.roundConfig.title}
+            {state.roundConfig.windGustsEnabled && (
+              <span className="ml-2 text-sky-300">
+                {state.windGust.active
+                  ? `WIND ${state.windGust.direction > 0 ? '→' : '←'}`
+                  : 'CALM'}
+              </span>
+            )}
+          </span>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1" title="Sticks remaining">
+              <span className="text-[10px] font-bold uppercase text-amber-200/70">Sticks</span>
+              {Array.from({ length: state.maxSwings }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-3.5 w-1.5 rounded-full ${
+                    i < state.swingsRemaining ? 'bg-amber-400' : 'bg-white/15'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1" title="Eagle Vision charges">
+              <Eye className="h-3.5 w-3.5 text-amber-300" />
+              {Array.from({ length: ev.maxCharges }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    i < ev.chargesRemaining ? 'bg-yellow-300' : 'bg-white/15'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header
-      className="pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4"
+      className={`pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 ${
+        compact ? 'px-2.5 py-1.5' : 'px-3 py-2.5 sm:px-4'
+      }`}
       onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -67,7 +183,9 @@ export function TopBar({
 
       {/* Center: Countdown Timer */}
       <div
-        className={`glass-pill flex items-center gap-1.5 rounded-2xl px-4 py-1.5 font-display text-base font-extrabold tabular-nums transition ${
+        className={`glass-pill flex items-center gap-1.5 rounded-2xl font-display font-extrabold tabular-nums transition ${
+          compact ? 'px-3 py-1 text-sm' : 'px-4 py-1.5 text-base'
+        } ${
           isUrgent
             ? 'animate-urgent border-red-400/70 bg-red-950/75 text-red-200'
             : 'text-amber-50'
@@ -79,7 +197,6 @@ export function TopBar({
 
       {/* Right: Swings, Eagle Vision, Mute, Help */}
       <div className="flex items-center gap-1.5 sm:gap-2">
-        {/* Swings left */}
         <div
           className="glass-pill flex items-center gap-1 rounded-xl px-2.5 py-1.5"
           title="Bamboo Stick Swings Remaining"
@@ -99,7 +216,6 @@ export function TopBar({
           ))}
         </div>
 
-        {/* Eagle Vision charges */}
         <button
           type="button"
           onClick={(e) => {
@@ -135,7 +251,6 @@ export function TopBar({
           </div>
         </button>
 
-        {/* Web Audio Mute / Unmute */}
         <button
           type="button"
           onClick={(e) => {
@@ -153,7 +268,6 @@ export function TopBar({
           )}
         </button>
 
-        {/* How to Play */}
         <button
           type="button"
           onClick={(e) => {

@@ -4,16 +4,29 @@
   html,
   body,
   #root {
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #0c0a09;
+    overscroll-behavior: none;
+    touch-action: none;
+    background-color: #0b0705;
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
+}
+
+.courtyard-backdrop {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #1e130c 0%,
+    #140d09 55%,
+    #0b0705 100%
+  );
 }
 
 .font-display {
