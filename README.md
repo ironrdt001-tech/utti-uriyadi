@@ -2,105 +2,121 @@
 
 # UTTI // URIYADI
 
-**The Blindfolded South Indian Festival Courtyard Challenge**
-
-*Hear the rope creak, pulse Eagle Vision, dodge flying turmeric water, and tune out lying neighborhood factions.*
+**A blindfolded South Indian courtyard pot-breaking game built with spatial audio and crowd deduction.**
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7_Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Canvas 2D](https://img.shields.io/badge/HTML5-Canvas_2D-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API)
-[![Web Audio](https://img.shields.io/badge/Web_Audio-Spatial_Hybrid-F59E0B?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
+[![Web Audio](https://img.shields.io/badge/Web_Audio-Hybrid_Spatial-F59E0B?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](./LICENSE)
 
 <br />
 
-<img src="./docs/screenshots/courtyard-banner.gif" alt="UTTI // URIYADI animated sunlit festival courtyard banner" width="840" />
+<img src="./docs/screenshots/courtyard-banner.gif" alt="UTTI // URIYADI animated festival courtyard" width="840" />
 
 <br />
 
-### **[Play Live on Vercel](https://utti-uriyadi.vercel.app)**
+[![Play Live on Vercel](https://img.shields.io/badge/Play_Live_on_Vercel-e8521a?style=for-the-badge&logo=vercel&logoColor=white)](https://utti-uriyadi.vercel.app/)
 
-*(Best experienced with headphones for 3D stereo rope creaks and spatial crowd voices. Fully playable on mute via the Top-Rope Visual Radar.)*
+*Headphones are worth wearing for the stereo rope creaks and shouting crowd. If you play on mute, the Top-Rope Radar and crowd bubbles still give you everything you need to win.*
 
 </div>
 
----
-
-## Cultural Roots & Game Concept
-
-Across South India, sunlit village courtyards erupt during **Krishnashtami, Sankranti, Pongal, and Onam** for *Utti Kottadam / Uriyadi*: a joyful tradition where a blindfolded player swings a bamboo stick at a hanging clay pot while neighbors cheer, tease, splash turmeric water, and tug the pulley rope sky-high.
-
-**UTTI // URIYADI** brings that festival tradition to the browser as a sensory and social-deduction arcade game. After a disorienting **3× courtyard spin**, a handloom woven blindfold snaps down. You have **3 bamboo stick swings**, **30 seconds**, and **3 Eagle Vision sonar pulses** to read the swinging pot through spatial audio, mute-proof visual radar, turmeric water peeks, and lying neighborhood factions.
-
-### Project Objectives
-
-- **Celebrate Living Cultural Heritage:** Turn South India's *Utti Kottadam / Uriyadi* tradition into an authentic, playful experience honoring Telugu, Tamil, and Malayalam festival flavor.
-- **Demonstrate Clean, Modular Architecture:** Decouple simulation physics, AI, and particles (`src/engine/`, zero React dependencies) from Canvas 2D rendering, hybrid Web Audio, and thin React UI overlays.
-- **Deliver Accessible, Mute-Proof Design:** Pair spatial 3D audio and regional voice acting with the Top-Rope Visual Radar, Miss Ghost outlines, and English sub-labels so every round is fair and completable with sound off.
+> Someone knots a cloth over your eyes and spins you three times. The courtyard goes dark, the street drums kick in, and the whole colony starts shouting at once. Half of them are trying to help. Your backbench cousins are calling the wrong side just to watch you whiff. Overhead, the pulley rope creaks under a clay pot filled with turmeric water. One bamboo stick. Three swings.
 
 ---
 
-## Signature Features & Engineering Highlights
+## Overview & Festival Concept
 
-- **Blindfolded Pulley & Pendulum Physics (`src/engine/`, zero React imports):**
-  Fixed-timestep simulation driving length-coupled horizontal pendulum sway, a 4-state pulley operator (`LOW_STRIKE_ZONE` → `YANKING_UP` → `HIGH_SAFE_ZONE` → `DROPPING`), Round 3 courtyard wind gusts, and dual-pot choreography (True Pot vs Hollow Decoy). Swings only register inside the **Lower Strike Zone**; swinging while the pot is yanked high whiffs underneath.
+During **Krishnashtami, Sankranti, Pongal, and Onam**, neighborhoods across South India hang a clay pot overhead for *Utti Kottadam / Uriyadi*. Someone puts on a blindfold, gets spun around, and tries to smash the swinging pot with a bamboo stick while relatives yell advice, splash turmeric water, and yank the pulley rope higher whenever the swing looks close.
 
-- **Social Deduction & Live `480 Hz` Tune-Out Filtering:**
-  Four South Indian neighborhood factions (**Backbench Cousins**, **Colony Elders**, **Akka Squad**, **Street Boys**, with 16 rotating local names) are secretly designated **HONEST** or **TROLL** every round. Honest neighbors call accurate directions relative to your stance; trolls invert Left/Right or bait you to strike when the pot is too high. **Click any speech bubble** to stamp **`[TUNED OUT]`**, routing that entire faction's voices live through a **`480 Hz` Web Audio low-pass filter at `0.15` gain** so trolls drop into muffled background chatter.
+Most browser pot-breaking games reduce that to clicking a moving target. I wanted to build around the actual parts that make the street game funny and tense: losing track of where the pot is after the spin, trying to figure out which friends are telling the truth, and waiting out a pulley yank when you only have **3 swings** left.
 
-- **Hybrid Web Audio Engine (`src/audio/`):**
-  - **Real-world festival recordings (`public/assets/sfx/`):** Seamless 150ms-crossfaded street drums loop (`street-drums-loop.mp3`) with a **dynamic panic tempo ramp (`1.00× → 1.12×`)** below 12s, instant terracotta impact (`pot-shatter.mp3`), live crowd roar (`crowd-celebration.mp3`), and celebratory percussion (`celebration-drums.mp3`).
-  - **12-actor, 66-clip Telugu / Tamil / Malayalam voice bank (`public/assets/voices/`):** 48 urgent directional shouts (with subtle `WaveShaperNode` soft-clipping grit, close/distant depth variation, and up to 2 overlapping shouts) + 18 event reactions (wins, whiffs, fails, decoy laughs, splash laughs) driven by non-repeating Fisher-Yates **Shuffle-Bags** and routed through a procedural **110ms stereo outdoor courtyard slapback convolver** + dynamic voice ducking.
-  - **Spatial rope cues & fallbacks:** `StereoPannerNode` pans wooden rope creaks relative to `(pot.x - stick.stanceX)`, shifts pitch upward when yanked high, and separates Round 3's deep clay True Pot from the Hollow Decoy's tinny clink, with automatic procedural Web Audio fallbacks if any clip has not decoded yet.
+Every round starts with a quick **3x courtyard spin** before a woven blindfold drops over the screen. From there you track the pot through stereo rope creaks, a visual radar along the top rope, rare **Eagle Vision** peeks, and 4 neighborhood factions where some groups are secretly trying to mess you up.
 
-- **Assassin's Creed-Style Eagle Vision (`Right-Click` / `Shift` / `E`):**
-  Smoothly drops the live street drums into a **`420 Hz` muffled focus state** (`0.08` gain), thins the woven cloth under a desaturated indigo veil, and fires an expanding golden sonar ring (`0.65s` window, `3.5s` cooldown, 3 charges) that lights up the **True Clay Pot in blazing Gold** (with rope & strike zone arc) and exposes Round 3's **Hollow Decoy in cold grey**.
-
-- **Turmeric Water Splash Peeks & 100% Mute-Proof Playability:**
-  In Rounds 2–3, rivals splash cold turmeric water (*"CHHAPP!"*), turning a feathered circular patch of the cloth translucent for `0.45s` with sliding yellow liquid streaks. Combined with the **Top-Rope Visual Radar** (tight bright gold pulses = LOW/strike; faint wide ripples = HIGH/wait; cold-silver dashed ticks = Decoy), bold **0.5s Miss Ghost chalk outlines** + `1.1s` directional hint toasts, and English sub-labels on every regional callout, the entire game is fully beatable on mute.
-
-- **Slow-Mo Shatter Payoff & 3 Curated Rounds:**
-  **Round 1** (*Sankranti Courtyard* · Telugu) → **Round 2** (*Pongal Street Chaos* · Tamil) → **Round 3** (*Onam Grand Finale* · Malayalam + Dual Pots & Wind Gusts). Clean True Pot hits trigger an `80ms` hitstop, tear the blindfold open, erupt with ~90 gravity/bounce particles (terracotta shards, turmeric splatters, white curd blobs, spinning gold coins), fire 2–3 staggered celebration shouts over the real crowd roar & drums, and persist high scores in `localStorage` (`utti_uriyadi_best_v1`).
+**Project objectives:**
+- Turn *Utti Kottadam / Uriyadi* into a playable 3-round arcade game rooted in Telugu, Tamil, and Malayalam festival culture.
+- Keep the simulation physics, AI, and particle math in pure TypeScript (`src/engine/`) with zero React imports.
+- Make every round fair on mute using visual radar pulses, Miss Ghost outlines, and English sub-labels on every regional callout.
 
 ---
 
-## Controls
+## Visual Showcase
 
-| Action | Input |
-| :--- | :--- |
-| **Move Stance (Left / Right)** | `Mouse X` · `A` / `D` · `←` / `→` |
-| **Swing Bamboo Stick** *(3 per round)* | `Left-Click` · `Space` |
-| **Eagle Vision Sonar** *(3 charges, 3.5s CD)* | `Right-Click` · `Shift` · `E` |
-| **Tune Out Crowd Faction** *(+100 Troll / −50 Honest)* | `Click` any speech bubble |
-| **Retry / Restart Current Round** | `R` |
-| **Mute / Unmute Hybrid Audio** | `M` · Top bar speaker button |
-| **Close How to Play Modal** | `Esc` |
+| Hero Splash Screen | Per-Round "Get Ready!" Briefing |
+| :---: | :---: |
+| ![Hero Splash Screen](./docs/screenshots/01-title.png) | ![Round 1 Get Ready Briefing Card](./docs/screenshots/01b-round-briefing.png) |
+| **Sunlit Courtyard & Pulley Rig** | **Blindfolded Play, Stick & Top-Rope Radar** |
+| ![Sunlit Courtyard Spin Intro](./docs/screenshots/02-courtyard-spin.png) | ![Blindfold Gameplay](./docs/screenshots/03-blindfold-gameplay.png) |
+| **Eagle Vision Sonar Peek** | **Round 3 Dual Pots: Gold True vs Grey Decoy** |
+| ![Eagle Vision Flash](./docs/screenshots/04-eagle-vision.png) | ![Round 3 Dual-Pot Eagle Vision](./docs/screenshots/05-round3-decoy.png) |
+| **Round Clear Summary & Faction Reveal** | **Mobile Portrait Handheld Deck (390x844)** |
+| ![Round Clear Modal](./docs/screenshots/06-round-clear.png) | <img src="./docs/screenshots/07-mobile-arcade.png" alt="Mobile Portrait Handheld Deck" width="210" /> |
 
 ---
 
-## System Architecture
+## Gameplay Mechanics & Controls
+
+### 3-Round Festival Progression
+- **Round 1: Sankranti / Krishnashtami Courtyard (Telugu, 30s).** One clay pot, moderate pendulum swing, gentle pulley yanks. Two Honest factions shout accurate advice while one Troll faction tries to steer you off target.
+- **Round 2: Pongal Street Chaos (Tamil, 28s).** Faster swings, quicker pulley yanks, and two Honest factions competing against two Troll factions. Rivals also fling cold turmeric water every few seconds, soaking a round patch of the blindfold so you get a brief `0.45s` peek through the cloth.
+- **Round 3: Onam Grand Finale (Malayalam, 30s).** Adds live courtyard wind gusts and a second hanging pot: a hollow straw decoy. Hitting the decoy wastes one swing and flashes `HOLLOW DECOY` without clearing the blindfold.
+
+### Core Mechanics
+- **Pulley & Pendulum Physics:** The pot swings horizontally on a pendulum while a 4-state pulley loop (`LOW_STRIKE_ZONE` -> `YANKING_UP` -> `HIGH_SAFE_ZONE` -> `DROPPING`) pulls it out of reach. Swinging when it sits too high misses underneath.
+- **Crowd Factions & Live `480 Hz` Tune-Out:** Four factions (**Colony Elders**, **Akka Squad**, **Backbench Cousins**, and **Street Boys**, rotating through 16 local names) are secretly assigned Honest or Troll roles each round. Click or tap any faction's speech bubble to stamp **`[TUNED OUT]`**. In Web Audio, that immediately sends the whole faction's voice clips through a `480 Hz` low-pass filter at `0.15` gain so they fade into muffled background chatter.
+- **Eagle Vision (3 charges, `3.5s` cooldown):** Fires an expanding golden sonar ring for `0.65s`. The live street drums drop down to a `420 Hz` muffled filter (`0.08` gain), the cloth thins under an indigo veil, the **True Clay Pot glows gold** with its strike-zone arc, and Round 3's **Hollow Decoy stays cold grey**.
+- **Mute-Proof Radar & Miss Ghosts:** Along the top rope, tight bright gold pulses mean the pot is low enough to strike; faint wide ripples mean it is yanked high; cold-silver dashed ticks mark the decoy in Round 3. Every miss flashes a `0.5s` chalk outline of where the pot actually was alongside a `1.1s` hint toast (`TOO HIGH`, `WHIFFED LEFT`, or `WHIFFED RIGHT`).
+- **Scoring & Ranks:** Clearing a round pays `+500` base, `+25/s` remaining time, `+150` per unused swing, `+100` per unused Eagle Vision charge, `+100` per Troll faction muted, and `-50` per Honest faction muted. Grades (`S` >= 3600, `A` >= 2800, `B` >= 2000, `C` below) and your best score persist in `localStorage` under `utti_uriyadi_best_v1`.
+
+### Controls
+
+| Action | Desktop | Mobile |
+| :--- | :--- | :--- |
+| **Aim Stick** | `Mouse X` · `A` / `D` · `←` / `→` | Drag Aim Rail (portrait) or canvas (landscape) |
+| **Swing Bamboo** *(3 per round)* | `Left-Click` · `Space` | `SWING STICK` button or quick canvas tap |
+| **Eagle Vision** *(3 charges, `3.5s` CD)* | `Right-Click` · `Shift` · `E` | `EAGLE VISION` thumb button |
+| **Tune Out a Faction** | Click any speech bubble | Tap any speech bubble |
+| **Retry Round** | `R` | `Retry Round` button on fail summary |
+| **Mute / Unmute Audio** | `M` · speaker icon | Speaker icon in top bar |
+| **Close Help Modal** | `Esc` | Close button or tap backdrop |
+
+---
+
+## Tech Stack & Architecture
+
+- **Frontend:** React 18, TypeScript 5.7 (strict), Vite 6, Tailwind CSS 4, `lucide-react`
+- **Rendering:** HTML5 Canvas 2D with DPR scaling and cover-fit pole/pulley coordinate mapping
+- **Audio:** Web Audio API combining recorded festival SFX, static voice MP3s, `StereoPannerNode`, `BiquadFilterNode`, `WaveShaperNode`, a procedural `110ms` courtyard slapback convolver, and procedural synth fallbacks
+- **AI-assisted tooling:** Developed with AI coding assistance, generated courtyard artwork, and offline Sarvam AI (`bulbul:v3`) voice synthesis for the static regional clip pack. No AI API runs in the browser, and no keys are needed to play or build.
+
+### Why It Is Split This Way
+Keeping `src/engine/` free of React imports means the fixed `60 Hz` loop, pendulum math, pulley state machine, crowd roles, and particle physics stay easy to read, test, and tweak without rerendering UI trees every frame. React only receives throttled state snapshots for the top bar, bubbles, briefing cards, and summary modals.
+
+On the audio side, `street-drums-loop.mp3` ramps playback speed from `1.00x` to `1.12x` in the final 12 seconds, ducks when a directional shout plays, and drops to `420 Hz` during Eagle Vision. At the moment of impact on a winning hit, a single-fire guard locks out duplicates, all stale pre-hit voices fade out in `60ms`, `pot-shatter.mp3` lands clean at `t+0ms`, celebration drums and crowd roar enter at `t+160–180ms`, and 2 to 3 non-repeating `win_*` shouts stagger across left, center, and right so they never pile up into noise.
 
 ```mermaid
 flowchart LR
-  subgraph UI["src/ui/ (Thin React HUD)"]
-    App["App.tsx (16:9 Stage Host)"]
+  subgraph UI["src/ui/ (Warm Teak & Brass React UI)"]
+    App["App.tsx (Responsive Stage)"]
     Title["TitleScreen"]
     Briefing["RoundBriefing"]
     HUD["TopBar & TunedOutChips"]
     Bubbles["CrowdBubbles"]
+    Mobile["MobileControls"]
     Summary["RoundSummary & HowToPlay"]
   end
 
   subgraph Engine["src/engine/ (Pure TS, Zero React)"]
     Loop["GameLoop (Fixed 60Hz)"]
-    Physics["PotPhysics (Pendulum + Pulley)"]
-    Crowd["CrowdAI (Honest vs Troll)"]
+    Physics["PotPhysics"]
+    Crowd["CrowdAI"]
     Particles["ParticleSystem"]
   end
 
-  subgraph Renderer["src/renderer/ (HTML5 Canvas 2D)"]
+  subgraph Renderer["src/renderer/ (Canvas 2D)"]
     Court["CourtyardRenderer"]
     Pot["PotRenderer"]
     Stick["StickRenderer"]
@@ -109,10 +125,10 @@ flowchart LR
   end
 
   subgraph Audio["src/audio/ (Hybrid Web Audio)"]
-    AE["AudioEngine (Bus + Ducking)"]
-    VB["VoiceBank (66 Clips + Convolver)"]
-    SPA["SpatialPotAudio (StereoPanner)"]
-    PS["PercussionSynth (Fallbacks + Bed)"]
+    AE["AudioEngine"]
+    VB["VoiceBank (66 Clips)"]
+    SPA["SpatialPotAudio"]
+    PS["PercussionSynth"]
   end
 
   Data["src/data/culturalData.ts"]
@@ -122,85 +138,88 @@ flowchart LR
   Loop --> Physics & Crowd & Particles
   Data --> Crowd & Loop
   Loop -->|Render Frame| Court & Pot & Stick & Blind & PartR
-  Loop -->|Events & Frame Sync| AE
+  Loop -->|Events & Sync| AE
   AE --> VB & SPA & PS
 ```
 
----
-
-## Visual Showcase
-
-| Hero Splash Screen | Per-Round "Get Ready!" Briefing |
-| :---: | :---: |
-| ![Hero Splash Screen](./docs/screenshots/01-title.png) | ![Round 1 Get Ready Briefing Card](./docs/screenshots/01b-round-briefing.png) |
-| **Sunlit Courtyard & Welded Pulleys** | **Blindfold Gameplay, Stick & Top-Rope Radar** |
-| ![Sunlit Courtyard Spin Intro](./docs/screenshots/02-courtyard-spin.png) | ![Blindfold Gameplay](./docs/screenshots/03-blindfold-gameplay.png) |
-| **Assassin's Creed-Style Eagle Vision** | **Round 3 Dual Pots: Gold True vs Grey Decoy** |
-| ![Eagle Vision Flash](./docs/screenshots/04-eagle-vision.png) | ![Round 3 Dual-Pot Eagle Vision](./docs/screenshots/05-round3-decoy.png) |
-
-<div align="center">
-
-**Round Clear & Balanced Faction Reveal**
-
-<img src="./docs/screenshots/06-round-clear.png" alt="Round Clear Summary" width="520" />
-
-</div>
-
----
-
-## Project Structure
+### Project Structure
 
 ```text
 utti-uriyadi/
 ├── docs/
-│   ├── SPEC.md                 # Master game design specification
-│   └── screenshots/            # Verified hero GIF & 7 gameplay screenshots
-├── public/assets/
-│   ├── courtyard-bg.jpg        # Optimized 2688×1512 sunlit festival courtyard
-│   ├── courtyard-title.gif     # Animated Title Screen backdrop
-│   ├── sfx/                    # Real street drums, shatter, crowd roar & celebration drums
-│   └── voices/                 # 48 directional + 18 reaction clips (12 actors)
+│   ├── SPEC.md                 # Initial design spec
+│   └── screenshots/            # 1 animated banner GIF + 8 PNG screenshots
+├── public/
+│   ├── favicon.svg             # Terracotta Uriyadi pot tab icon
+│   └── assets/
+│       ├── courtyard-bg.jpg    # Optimized 2688x1512 courtyard painting
+│       ├── courtyard-title.gif # Animated title screen backdrop
+│       ├── sfx/                # Street drums, pot shatter, crowd roar, celebration drums
+│       └── voices/             # 48 directional + 18 reaction clips (12 actors)
 ├── src/
 │   ├── engine/                 # Pure TypeScript simulation (zero React imports)
+│   │   ├── CrowdAI.ts
+│   │   ├── GameLoop.ts
+│   │   ├── ParticleSystem.ts
+│   │   ├── PotPhysics.ts
+│   │   └── types.ts
 │   ├── renderer/               # Modular HTML5 Canvas 2D renderers
-│   ├── audio/                  # Hybrid Web Audio engine, VoiceBank & spatial rope audio
-│   ├── data/                   # Round configs, 4 factions (16 names), regional banter
-│   └── ui/                     # Thin frosted-glass React HUD overlays
-├── LICENSE                     # MIT License
-└── package.json
+│   │   ├── BlindfoldRenderer.ts
+│   │   ├── CourtyardRenderer.ts
+│   │   ├── EagleVisionFx.ts
+│   │   ├── ParticleRenderer.ts
+│   │   ├── PotRenderer.ts
+│   │   ├── SpinCamera.ts
+│   │   └── StickRenderer.ts
+│   ├── audio/                  # Hybrid Web Audio engine, VoiceBank & spatial cues
+│   │   ├── AudioEngine.ts
+│   │   ├── audioUtils.ts
+│   │   ├── PercussionSynth.ts
+│   │   ├── SpatialPotAudio.ts
+│   │   └── VoiceBank.ts
+│   ├── data/
+│   │   └── culturalData.ts     # Round configs, 4 factions (16 names), regional lines
+│   ├── ui/                     # Warm teak & brass React HUD, briefing cards, and mobile arcade controls
+│   │   ├── CrowdBubbles.tsx
+│   │   ├── HowToPlayModal.tsx
+│   │   ├── MobileControls.tsx
+│   │   ├── RoundBriefing.tsx
+│   │   ├── RoundSummary.tsx
+│   │   ├── TitleScreen.tsx
+│   │   ├── TopBar.tsx
+│   │   └── TunedOutChips.tsx
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── index.html
+├── LICENSE
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
 ```
 
 ---
 
-## Local Setup
+## Local Setup & Commands
+
+No `.env` file or API keys are required. Everything ships statically inside `public/assets/`.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/ironrdt001-tech/utti-uriyadi.git
 cd utti-uriyadi
-
-# 2. Install dependencies
 npm install
-
-# 3. Start development server
-npm run dev
-
-# 4. Type-check and build for production
-npm run build
+npm run dev      # Local dev server (Vite)
+npm run build    # Type-check with tsc and bundle for production
 ```
 
 ---
 
-## Credits & Attribution
+## Credits, Assets & License
 
-- **Game Engine, Physics, Renderers & Hybrid Audio Architecture:** Custom TypeScript + HTML5 Canvas 2D + Web Audio API built for the hackathon.
-- **UI Libraries & Typography:** [`lucide-react`](https://lucide.dev/) for crisp HUD iconography, [Google Fonts](https://fonts.google.com/) (`Outfit` & `Space Grotesk`) for display and UI typography, and [Tailwind CSS](https://tailwindcss.com/) for frosted-glass overlay styling.
-- **Courtyard Artwork & Animated Banner:** Custom generated South Indian festival courtyard illustration (`courtyard-bg.jpg` & `courtyard-title.gif`).
-- **Real-World Festival Audio (`public/assets/sfx/`):** Trimmed, high-pass filtered, and LUFS-normalized South Indian festival street drum, terracotta pot shatter, and live crowd cheering recordings.
-- **Regional Crowd Voice Cast (`public/assets/voices/`):** 12-actor, 66-clip Telugu, Tamil, and Malayalam festival callout & reaction pack synthesized via **Sarvam AI (`bulbul:v3`)**, processed offline and bundled statically as MP3s (zero runtime API calls or keys required).
-
----
-
-<div align="center">
-  <sub>Licensed under the <a href="./LICENSE">MIT License</a> · Made with craft for South Indian festival culture.</sub>
-</div>
+- **Code & Design:** Solo build by **Aryan Vishwakarma** for the SRM University-AP Unstop Igniters Club Festival Game Development Challenge.
+- **Cultural Inspiration:** Traditional South Indian *Utti Kottadam / Uriyadi* courtyard games celebrated during Krishnashtami, Sankranti, Pongal, and Onam.
+- **Courtyard Artwork & Banner:** Generated festival courtyard illustration (`courtyard-bg.jpg` and `courtyard-title.gif`).
+- **Festival Audio (`public/assets/sfx/`):** Trimmed, high-pass filtered, and loudness-normalized street drum, clay pot shatter, celebration drum, and live crowd roar recordings.
+- **Regional Voice Cast (`public/assets/voices/`):** 12-actor, 66-clip Telugu, Tamil, and Malayalam pack generated offline with **Sarvam AI (`bulbul:v3`)** and bundled as static MP3 files.
+- **Libraries & Fonts:** [`lucide-react`](https://lucide.dev/), [Tailwind CSS](https://tailwindcss.com/), and [Google Fonts](https://fonts.google.com/) (`Outfit` and `Space Grotesk`).
+- **License:** Released under the [MIT License](./LICENSE) (`Copyright (c) 2026 Aryan Vishwakarma`).
