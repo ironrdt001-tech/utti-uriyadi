@@ -77,7 +77,7 @@ const BRIEFING_BY_ROUND: Record<1 | 2 | 3, BriefingCopy> = {
         icon: <Wind className="h-4 w-4" />,
         content: (
           <>
-            <strong className="text-[#fff8eb]">Two pots hang overhead</strong>—one true prize pot, one hollow decoy, plus live wind gusts.
+            <strong className="text-[#fff8eb]">Two pots hang overhead</strong>: one true prize pot and one hollow decoy, plus live wind gusts.
           </>
         ),
       },

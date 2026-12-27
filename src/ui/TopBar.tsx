@@ -51,8 +51,8 @@ export function TopBar({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <div className="glass-pill rounded-xl px-2.5 py-1 text-xs font-extrabold text-amber-400">
-              R{state.roundConfig.roundNumber}/{state.totalRounds}
+            <div className="glass-pill rounded-xl px-2.5 py-1 text-xs font-extrabold text-amber-400 tabular-nums">
+              {state.roundConfig.roundNumber}/{state.totalRounds}
             </div>
             <div className="glass-pill rounded-xl px-2.5 py-1 text-xs font-bold text-amber-50 tabular-nums">
               {state.totalScore} <span className="text-[10px] text-amber-300/75">pts</span>
@@ -157,9 +157,13 @@ export function TopBar({
       {/* Left: Round & Score */}
       <div className="flex items-center gap-2">
         <div className="glass-pill flex items-center gap-2.5 rounded-xl px-3 py-1.5">
-          <span className="font-display text-xs font-extrabold uppercase tracking-wider text-amber-400">
-            R{state.roundConfig.roundNumber}/{state.totalRounds}
+          <span className="font-display text-xs font-extrabold uppercase tracking-wider text-amber-400 tabular-nums">
+            ROUND {state.roundConfig.roundNumber}/{state.totalRounds}
           </span>
+          <span
+            aria-hidden="true"
+            className="hidden h-3 w-px bg-amber-300/20 sm:inline-block"
+          />
           <span className="hidden text-xs font-semibold text-amber-50 sm:inline">
             {state.roundConfig.title}
           </span>

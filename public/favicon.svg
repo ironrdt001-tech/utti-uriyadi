@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="pot-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0652b" />
+      <stop offset="52%" stop-color="#b63a13" />
+      <stop offset="100%" stop-color="#7a2209" />
+    </linearGradient>
+    <linearGradient id="rim-gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d4962c" />
+      <stop offset="50%" stop-color="#ffe79e" />
+      <stop offset="100%" stop-color="#c9841e" />
+    </linearGradient>
+    <clipPath id="pot-clip">
+      <path d="M22 24 C10 29 8 42 15 51 C20 57 26 59 32 59 C38 59 44 57 49 51 C56 42 54 29 42 24 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Hanging rope loop -->
+  <path
+    d="M27 17 C27 8 32 4 32 4 C32 4 37 8 37 17"
+    fill="none"
+    stroke="#d8b06a"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M22 21 L27 15 M42 21 L37 15"
+    fill="none"
+    stroke="#d8b06a"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+
+  <!-- Terracotta pot body -->
+  <path
+    d="M22 24 C10 29 8 42 15 51 C20 57 26 59 32 59 C38 59 44 57 49 51 C56 42 54 29 42 24 Z"
+    fill="url(#pot-body)"
+    stroke="#3b1205"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- White painted Kolam zig-zag band -->
+  <g clip-path="url(#pot-clip)">
+    <polyline
+      points="8,41 16,35 24,42 32,35 40,42 48,35 56,41"
+      fill="none"
+      stroke="#fff8eb"
+      stroke-width="3.6"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    />
+    <line
+      x1="8"
+      y1="47.5"
+      x2="56"
+      y2="47.5"
+      stroke="#f4c458"
+      stroke-width="2.2"
+      stroke-opacity="0.88"
+    />
+    <!-- Subtle sunlit highlight -->
+    <ellipse cx="22" cy="34" rx="5" ry="7" fill="#fff3dc" fill-opacity="0.16" />
+  </g>
+
+  <!-- Flared neck & gold rim highlight -->
+  <rect
+    x="19"
+    y="19"
+    width="26"
+    height="6"
+    rx="3"
+    fill="url(#rim-gold)"
+    stroke="#3b1205"
+    stroke-width="2.2"
+  />
+  <path
+    d="M22 21.3 H42"
+    stroke="#fff7dd"
+    stroke-width="1.2"
+    stroke-linecap="round"
+    stroke-opacity="0.85"
+  />
+</svg>

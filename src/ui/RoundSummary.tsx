@@ -1,6 +1,8 @@
-import { ArrowRight, RotateCcw, Sparkles, Trophy } from 'lucide-react';
-import { CULTURAL_HERITAGE_NOTE } from '../data/culturalData';
+import { ArrowRight, Home, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import type { GameState } from '../engine/types';
+
+const VICTORY_HERITAGE_NOTE =
+  'Across South India, communities gather in sunlit courtyards for Krishnashtami, Sankranti, Pongal, and Onam Utti Kottadam / Uriyadi: a joyous game of trust, rhythm, and mischief where blindfolded players swing bamboo sticks at a moving clay pot while neighbors cheer, tease, and tug the pulley rope.';
 
 interface RoundSummaryProps {
   state: GameState;
@@ -130,22 +132,30 @@ export function RoundSummary({
               <span>+{breakdown.roundTotal}</span>
             </div>
             <div className={isVictory ? 'space-y-0.5 text-amber-100/85' : 'space-y-1 text-amber-100/85'}>
-              <Row label="Pot Shatter Base" value={`+${breakdown.basePoints}`} />
+              <Row
+                label="Pot Shatter Base"
+                value={`+${breakdown.basePoints}`}
+                dimmed={breakdown.basePoints === 0}
+              />
               <Row
                 label={`Time Remaining (${breakdown.timeRemainingRounded}s × 25)`}
                 value={`+${breakdown.timeBonus}`}
+                dimmed={breakdown.timeBonus === 0}
               />
               <Row
                 label={`Unused Swings (${breakdown.unusedSwings} × 150)`}
                 value={`+${breakdown.swingsBonus}`}
+                dimmed={breakdown.swingsBonus === 0}
               />
               <Row
                 label={`Unused Eagle Vision (${breakdown.unusedEagleVision} × 100)`}
                 value={`+${breakdown.eagleVisionBonus}`}
+                dimmed={breakdown.eagleVisionBonus === 0}
               />
               <Row
                 label={`Trolls Tuned Out (${breakdown.trollsTunedOut} × 100)`}
                 value={`+${breakdown.trollTuneOutBonus}`}
+                dimmed={breakdown.trollTuneOutBonus === 0}
               />
               {breakdown.honestTunedOut > 0 && (
                 <Row
@@ -209,8 +219,8 @@ export function RoundSummary({
 
         {/* Cultural Heritage End-Card on Victory */}
         {isVictory && (
-          <p className="mt-2.5 rounded-xl border border-amber-400/20 bg-amber-500/10 p-2.5 text-[11px] leading-snug text-amber-100/85">
-            {CULTURAL_HERITAGE_NOTE}
+          <p className="mt-2.5 rounded-xl border border-amber-400/20 bg-amber-500/10 p-2.5 text-[11px] leading-snug text-amber-100/85 text-balance">
+            {VICTORY_HERITAGE_NOTE}
           </p>
         )}
 
@@ -224,7 +234,7 @@ export function RoundSummary({
             <button
               type="button"
               onClick={onNextRound}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 px-7 py-3 text-sm font-extrabold text-stone-950 shadow-lg transition hover:brightness-110"
+              className="arcade-cta inline-flex cursor-pointer items-center gap-2 rounded-2xl px-7 py-3 text-sm font-extrabold tracking-wide transition"
             >
               Next Round
               <ArrowRight className="h-4 w-4" />
@@ -234,7 +244,7 @@ export function RoundSummary({
             <button
               type="button"
               onClick={onRetryRound}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 px-7 py-3 text-sm font-extrabold text-stone-950 shadow-lg transition hover:brightness-110"
+              className="arcade-cta inline-flex cursor-pointer items-center gap-2 rounded-2xl px-7 py-3 text-sm font-extrabold tracking-wide transition"
             >
               <RotateCcw className="h-4 w-4" />
               Retry Round
@@ -244,7 +254,7 @@ export function RoundSummary({
             <button
               type="button"
               onClick={onPlayAgain}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 px-7 py-3 text-sm font-extrabold text-stone-950 shadow-lg transition hover:brightness-110"
+              className="arcade-cta inline-flex cursor-pointer items-center gap-2 rounded-2xl px-7 py-3 text-sm font-extrabold tracking-wide transition"
             >
               <RotateCcw className="h-4 w-4" />
               Play Again
@@ -253,9 +263,10 @@ export function RoundSummary({
           <button
             type="button"
             onClick={onReturnToTitle}
-            className="cursor-pointer rounded-2xl border border-amber-300/30 bg-white/10 px-5 py-3 text-sm font-semibold text-amber-50 transition hover:bg-white/15"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[#f4c458]/35 bg-white/10 px-5 py-3 text-sm font-semibold text-amber-50 transition hover:bg-white/15"
           >
-            Title
+            <Home className="h-4 w-4 text-[#f4c458]" />
+            Main Menu
           </button>
         </div>
       </div>
@@ -267,13 +278,19 @@ function Row({
   label,
   value,
   negative = false,
+  dimmed = false,
 }: {
   label: string;
   value: string;
   negative?: boolean;
+  dimmed?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div
+      className={`flex items-center justify-between gap-2 ${
+        dimmed ? 'opacity-45' : ''
+      }`}
+    >
       <span className="text-amber-100/75">{label}</span>
       <span
         className={`font-display font-bold tabular-nums ${
